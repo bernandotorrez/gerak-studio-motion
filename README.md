@@ -157,7 +157,7 @@ The skill replies with a clean numbered menu so you stay in control with zero te
 
 1. **Gaya Visual**: `1` Animasi 2D Explainer · `2` Animasi 3D / Blueprint · `3` Dokumenter Sejarah · `4` Kartun Paper Cutout · `5` Infografis Data
 2. **Ukuran Video**: `1` Vertikal `9:16` (TikTok/Reels/Shorts) · `2` Horizontal `16:9` (YouTube) · `3` Kotak `1:1`
-3. **Durasi**: `1` Singkat (~15–20 dtk) · `2` Sedang (~30 dtk) · `3` Panjang (~45–60 dtk)
+3. **Durasi**: `1` Singkat (~15–20 dtk) · `2` Sedang (~30 dtk) · `3` Panjang (~45–60 dtk) · `4` Otomatis mengikuti panjang narasi
 4. **Narasi Suara**: `1` Ya (Gratis Neural Bawaan) · `2` Ya (Gemini / ElevenLabs) · `3` Tidak (Visual Saja)
 5. **Bahasa & Suara**: `1` Indonesia Pria · `2` Indonesia Wanita · `3` English
 6. **Subtitle 2-Warna**: `1` Ya · `2` Tidak

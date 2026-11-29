@@ -56,9 +56,10 @@ Whenever the user asks to create a motion video — **ALWAYS greet briefly and p
 >    2. Horizontal `16:9` *(YouTube, Presentasi)*
 >    3. Kotak `1:1` *(Feed Instagram / LinkedIn)*
 > 3. **Durasi Video**:
->    1. Singkat (~15–20 detik)
->    2. Sedang (~30 detik) *(Rekomendasi)*
->    3. Panjang (~45–60 detik)
+>    1. Singkat (~15–20 detik) *(padat, hook cepat)*
+>    2. Sedang (~30 detik) *(Rekomendasi — pas untuk Reels/Shorts/Ads)*
+>    3. Panjang (~45–60 detik) *(penjelasan lebih mendalam)*
+>    4. Otomatis mengikuti panjang narasi *(pilih ini kalau sudah punya teks/naskah sendiri)*
 > 4. **Tambahkan Narasi Suara (Voiceover)?**:
 >    1. Ya — Suara Gratis Bawaan *(Rekomendasi — Neural TTS tanpa API key)*
 >    2. Ya — Pakai Gemini TTS / ElevenLabs *(jika sudah punya API key)*
@@ -77,7 +78,13 @@ Whenever the user asks to create a motion video — **ALWAYS greet briefly and p
 ### Honor Every Single User Answer Strictly!
 - **Style choice** → maps to `kawaii-story` (1), `blueprint-3d` (2), `editorial-history` (3), `paper-cutout` (4), or `infographic` (5) in `references/styles.md`.
 - **Format choice** → `9:16` (`1080×1920`), `16:9` (`1920×1080`), or `1:1` (`1080×1080`).
-- **Duration choice** → adjust scene count & narration word count (`15–20s` = 3–4 scenes; `30s` = 4–5 scenes; `45–60s` = 6–8 scenes).
+- **Duration choice (STRICT Word-Budget Calibration!)**:
+  Actual video duration with TTS is governed by spoken narration length (**~2.0–2.2 words/sec in Indonesian**, **~2.4–2.6 words/sec in English**, including pauses + `0.35s` scene transitions). NEVER overwrite a script that balloons past the user's target!
+  - `15–20s` → **3–4 scenes**, **32–42 words total** (ID) / **38–48 words** (EN), set `"targetDurationSec": 18` in `script.json`.
+  - `30s` → **4–5 scenes**, **54–64 words total** (ID) / **65–76 words** (EN), set `"targetDurationSec": 30` in `script.json`.
+  - `45–60s` → **6–8 scenes**, **90–120 words total** (ID) / **110–145 words** (EN), set `"targetDurationSec": 52` in `script.json`.
+  - `Otomatis mengikuti narasi` → keep the user's full narration natural without cutting, omit `targetDurationSec`.
+  - After running `voice.mjs`, check `withinTarget` in its JSON output! If `targetDurationSec` was set and `withinTarget` is `false` (off by >15%), tighten/expand `script.json` wording (or fine-tune `speed` within `0.95–1.12`) and re-run `voice.mjs` BEFORE building `index.html`!
 - **Narration = Tidak** → skip `voice.mjs`, build a clean visual-first `timings.json` with `scenes` + `words: []`, and tell the story visually via crisp stage cards/telemetry.
 - **Subtitle = Tidak** → pass `words: []` to `GerakStudio.init(...)` (or omit `#gerak-captions`) so zero captions appear on screen.
 - **BGM = Tidak** → pass `--bgm no` to `render.mjs`.

@@ -413,11 +413,20 @@ async function main() {
   execFileSync('ffmpeg', ['-y', '-i', masterWav, '-c:a', 'libmp3lame', '-b:a', '192k', masterMp3], { stdio: 'ignore' });
 
   const totalDurationSec = Number(cursorSec.toFixed(3));
+  const targetDurationSec = script.targetDurationSec ? Number(script.targetDurationSec) : null;
+  const durationDeltaSec = targetDurationSec ? Number((totalDurationSec - targetDurationSec).toFixed(2)) : null;
+  const withinTarget = targetDurationSec ? Math.abs(totalDurationSec - targetDurationSec) / targetDurationSec <= 0.15 : true;
+  const durationNote =
+    targetDurationSec && !withinTarget
+      ? `Actual narration duration (${totalDurationSec}s) differs from targetDurationSec (${targetDurationSec}s) by ${durationDeltaSec > 0 ? '+' : ''}${durationDeltaSec}s. ${durationDeltaSec > 0 ? 'Shorten narration (~2.1 words/sec ID, ~2.5 words/sec EN) or increase speed slightly (up to 1.12).' : 'Add a bit more narration detail or lower speed slightly.'}`
+      : null;
+
   const manifest = {
     provider,
     voice: voiceChoice,
     language: lang,
     totalDurationSec,
+    ...(targetDurationSec ? { targetDurationSec, durationDeltaSec, withinTarget } : {}),
     voiceoverWav: masterWav,
     voiceoverMp3: masterMp3,
     scenes: sceneManifest,
@@ -425,7 +434,19 @@ async function main() {
   };
   const timingsPath = join(outDir, 'timings.json');
   writeFileSync(timingsPath, `${JSON.stringify(manifest, null, 2)}\n`);
-  console.log(JSON.stringify({ ok: true, provider, voice: voiceChoice, totalDurationSec, scenes: sceneManifest.length, words: allWords.length, timingsPath, voiceoverMp3: masterMp3 }));
+  console.log(
+    JSON.stringify({
+      ok: true,
+      provider,
+      voice: voiceChoice,
+      totalDurationSec,
+      ...(targetDurationSec ? { targetDurationSec, durationDeltaSec, withinTarget, ...(durationNote ? { durationNote } : {}) } : {}),
+      scenes: sceneManifest.length,
+      words: allWords.length,
+      timingsPath,
+      voiceoverMp3: masterMp3,
+    }),
+  );
   process.exit(0);
 }
 
