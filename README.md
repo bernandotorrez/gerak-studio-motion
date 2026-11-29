@@ -151,9 +151,9 @@ Open your AI agent (e.g. `claude` in any working folder) and type:
 /gerak-motion bikinin video tentang kenapa langit berwarna biru
 ```
 
-### Step 1 — Answer the 8-Question Studio Wizard
+### Step 1 — Answer the Interactive 1-by-1 Studio Wizard
 
-The skill replies with a clean numbered menu so you stay in control with zero technical jargon:
+The skill guides you **one question at a time** (using clickable choice cards in Claude Code & Antigravity, or clean numbered prompts in CLI) — skipping any setting you already mentioned and automatically skipping voice/subtitle questions if you choose *No Narration*. Type **`Gas`** anytime to jump straight in with all recommended defaults:
 
 1. **Gaya Visual**: `1` Animasi 2D Explainer · `2` Animasi 3D / Blueprint · `3` Dokumenter Sejarah · `4` Kartun Paper Cutout · `5` Infografis Data
 2. **Ukuran Video**: `1` Vertikal `9:16` (TikTok/Reels/Shorts) · `2` Horizontal `16:9` (YouTube) · `3` Kotak `1:1`

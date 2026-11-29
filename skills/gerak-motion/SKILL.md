@@ -33,47 +33,57 @@ node <SKILL_DIR>/scripts/activate.mjs --status
 
 ---
 
-## Step 0B — Interactive Guided Studio Wizard (WAJIB Ditanyakan Sebelum Generate!)
+## Step 0B — Interactive Step-by-Step Studio Wizard (Munculkan 1 per 1!)
 
-Whenever the user asks to create a motion video — **ALWAYS greet briefly and present this clean, easy numbered menu in ONE message** BEFORE generating files, so even complete beginners feel in full control with zero technical jargon!
+Whenever the user asks to create a motion video — **NEVER dump all 8 questions at once in a long wall of text!**
+Instead, ask **ONE question at a time (1 per 1)** so the experience feels effortless, fast, and clean — just like a guided studio wizard!
 
-- **Smart Pre-fill**: If the user ALREADY specified some preferences in their prompt (e.g., *"bikinin video Reels 30 detik gaya 3D tanpa narasi"*), acknowledge & pre-fill those choices, and only ask the remaining ones!
-- **Express Bypass**: If the user explicitly says *"langsung gas"*, *"pakai default"*, *"autopilot"*, or *"jangan tanya lagi"*, skip the wizard and execute immediately with the recommended defaults!
-- **Interactive UI / Plain Chat**: Present the wizard cleanly as a numbered list (and if your environment offers an interactive multiple-choice tool like `ask_question`, you may use it or print the clean numbered card below so the user can reply in 2 seconds with e.g. `1, 1, 2, 1, 1, 1, 1, 1` or simply `"Gas default"`!).
+- **Use Native Clickable UI Whenever Available**:
+  - In **Claude Code**: call `AskUserQuestion` with **1 question per call**.
+  - In **Antigravity**: call `ask_question` with **1 question per call**.
+  - In plain text agents (e.g., Gemini CLI): print **ONLY the current 1 question** with a `[Step X/8]` header and wait for a 1-character reply (`1`, `2`, `3`, or `Gas`).
+- **Smart Skip Rules (ZERO redundant questions!)**:
+  - Skip any step the user ALREADY specified in their initial prompt (e.g., if they said *"bikinin video Reels 30 detik"*, skip Ukuran Video & Durasi automatically!).
+  - If the user answers **Tidak (visual saja)** on **Step 4 (Narasi Suara)**, **automatically skip Step 5 (Bahasa & Suara) and Step 6 (Subtitle 2-Warna)**!
+  - **Express "Gas" Shortcut**: On **Step 1** (or anytime), if the user chooses **"Langsung Gas (pakai semua rekomendasi)"** or replies `"Gas"` / `"Lanjut"` / `"Default"`, immediately stop asking and start generating with all recommended defaults!
 
-### Template Menu Wizard (adapt language to match the user — ID or EN):
+### Exact 1-by-1 Wizard Sequence (adapt language to ID or EN):
 
-> Siap! Sebelum saya buatkan videonya, pilih dulu pengaturannya ya (balas cepat pakai angka, atau cukup ketik **"Gas"** untuk pakai semua rekomendasi):
->
-> 1. **Gaya Visual**:
->    1. Animasi 2D Explainer *(Rekomendasi — ilustrasi hidup, garis goyang tangan, panah & catatan)*
->    2. Animasi 3D / Blueprint Teknis *(kedalaman 3D, zoom HUD, partikel aliran)*
->    3. Dokumenter & Sejarah Lukis *(nuansa peta/buku klasik, sinematik hangat)*
->    4. Kartun Potongan Kertas *(tekstur kertas, lampu sorot & bayangan lucu)*
->    5. Infografis & Data Modern *(grafik bergerak, angka besar, perbandingan tajam)*
-> 2. **Ukuran / Format Video**:
->    1. Vertikal `9:16` *(Rekomendasi — TikTok, Reels, Shorts)*
->    2. Horizontal `16:9` *(YouTube, Presentasi)*
->    3. Kotak `1:1` *(Feed Instagram / LinkedIn)*
-> 3. **Durasi Video**:
->    1. Singkat (~15–20 detik) *(padat, hook cepat)*
->    2. Sedang (~30 detik) *(Rekomendasi — pas untuk Reels/Shorts/Ads)*
->    3. Panjang (~45–60 detik) *(penjelasan lebih mendalam)*
->    4. Otomatis mengikuti panjang narasi *(pilih ini kalau sudah punya teks/naskah sendiri)*
-> 4. **Tambahkan Narasi Suara (Voiceover)?**:
->    1. Ya — Suara Gratis Bawaan *(Rekomendasi — Neural TTS tanpa API key)*
->    2. Ya — Pakai Gemini TTS / ElevenLabs *(jika sudah punya API key)*
->    3. Tidak *(visual saja, tanpa suara narator)*
-> 5. **Bahasa & Suara Narasi** *(jika pakai narasi)*:
->    1. Bahasa Indonesia — Pria *(Rekomendasi — tegas/sains/dokumenter)*
->    2. Bahasa Indonesia — Wanita *(ramah/edukasi/cerita)*
->    3. English — Male / Female
-> 6. **Tampilkan Subtitle / Caption 2-Warna?**:
->    1. Ya *(Rekomendasi)* · 2. Tidak
-> 7. **Tambahkan Musik Latar (BGM)?**:
->    1. Ya *(Rekomendasi — mengecil otomatis saat ada narasi)* · 2. Tidak
-> 8. **Tambahkan Sound Efek (SFX)?**:
->    1. Ya *(Rekomendasi — whoosh transisi)* · 2. Tidak
+1. **Step 1 — Gaya Visual**:
+   - `Animasi 2D Explainer (Rekomendasi — ilustrasi hidup, garis goyang tangan, panah & catatan)`
+   - `Animasi 3D / Blueprint Teknis (kedalaman 3D, zoom HUD, partikel aliran)`
+   - `Dokumenter & Sejarah Lukis (peta & ilustrasi klasik, sinematik hangat)`
+   - `Kartun Potongan Kertas (tekstur kertas, lampu sorot & bayangan lucu)`
+   - `Infografis & Data Modern (grafik bergerak, angka besar, perbandingan tajam)`
+   - *(Tip in plain chat / extra option: ketik **"Gas"** kapan saja untuk langsung pakai semua rekomendasi!)*
+2. **Step 2 — Ukuran Video**:
+   - `Vertikal 9:16 (Rekomendasi — TikTok, Reels, Shorts)`
+   - `Horizontal 16:9 (YouTube, presentasi)`
+   - `Kotak 1:1 (Feed Instagram / LinkedIn)`
+3. **Step 3 — Durasi Video**:
+   - `Sedang (~30 detik) (Rekomendasi)`
+   - `Singkat (~15–20 detik)`
+   - `Panjang (~45–60 detik)`
+   - `Otomatis mengikuti panjang narasi`
+4. **Step 4 — Narasi Suara (Voiceover)**:
+   - `Ya — suara gratis bawaan (Rekomendasi, Neural TTS tanpa API key)`
+   - `Ya — pakai Gemini TTS / ElevenLabs`
+   - `Tidak (visual saja, tanpa narasi)`
+5. **Step 5 — Bahasa & Karakter Suara** *(skip automatically if Step 4 = Tidak)*:
+   - `Indonesia — Pria (Rekomendasi — tegas/sains/dokumenter)`
+   - `Indonesia — Wanita (ramah/edukasi/cerita)`
+   - `English — Male / Female`
+6. **Step 6 — Subtitle 2-Warna** *(skip automatically if Step 4 = Tidak)*:
+   - `Ya (Rekomendasi — kata aktif menyala otomatis)`
+   - `Tidak`
+7. **Step 7 — Musik Latar (BGM)**:
+   - `Ya (Rekomendasi — mengecil otomatis saat ada narasi)`
+   - `Tidak`
+8. **Step 8 — Sound Efek (SFX)**:
+   - `Ya (Rekomendasi — whoosh transisi)`
+   - `Tidak`
+
+*(After the final question — or right after `"Gas"` — print a 1-line summary of the selected setup and IMMEDIATELY begin Step 1 of production!)*
 
 ### Honor Every Single User Answer Strictly!
 - **Style choice** → maps to `kawaii-story` (1), `blueprint-3d` (2), `editorial-history` (3), `paper-cutout` (4), or `infographic` (5) in `references/styles.md`.
