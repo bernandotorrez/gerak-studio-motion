@@ -17,8 +17,8 @@ import { dirname, join } from 'node:path';
 export const LICENSE_FILE = join(homedir(), '.gerak-motion', 'license.json');
 const LEASE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days offline grace for remote API keys
 
-// Optional: set your deployed verification endpoint here (e.g. Cloudflare Worker / Mayar / LemonSqueezy proxy)
-export const DEFAULT_LICENSE_API_URL = '';
+// Production Cloudflare Workers license verification endpoint (KV + seat limits + revocation)
+export const DEFAULT_LICENSE_API_URL = 'https://gerak-license-api.mail-bernand.workers.dev/v1/license/verify';
 
 // Ed25519 Public Key (safe to ship publicly — only the owner's private key can mint valid GM1 keys)
 const PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----

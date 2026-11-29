@@ -95,7 +95,7 @@ node ~/.claude/skills/gerak-motion/scripts/activate.mjs --deactivate
 ```
 *(Or set the environment variable `GERAK_LICENSE_KEY="YOUR_LICENSE_KEY"`. If you installed for Antigravity, replace `~/.claude/skills/` with `~/.gemini/config/skills/`.)*
 
-> **For Sellers / Deployment**: `scripts/license.mjs` supports **both** instant offline Ed25519-signed keys (`GM1.<payload>.<signature>`) **and** remote online verification (`GERAK_LICENSE_API_URL` / `DEFAULT_LICENSE_API_URL` for Cloudflare Workers, Mayar.id, LemonSqueezy, or your own backend API with per-device seat limits & revocation).
+> **Cloudflare Edge Verification**: Every customer API key (`gm_live_...`) is verified live against our Cloudflare Workers Edge API with per-device seat tracking, expiry enforcement, instant revocation, and a 7-day offline grace lease so you can keep rendering smoothly even while traveling.
 
 ---
 
