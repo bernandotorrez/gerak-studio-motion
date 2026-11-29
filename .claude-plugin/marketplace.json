@@ -1,0 +1,15 @@
+{
+  "name": "gerak-studio-motion",
+  "description": "Gerak Studio Motion: Universal AI skill to generate studio-grade animated explainer videos, Reels & Shorts (MP4) with free Neural Voiceover, Gemini TTS, or ElevenLabs.",
+  "owner": {
+    "name": "bernandotorrez"
+  },
+  "plugins": [
+    {
+      "name": "gerak-motion",
+      "source": "./",
+      "version": "1.0.0",
+      "description": "Turn a prompt into studio-grade animated motion videos (MP4) with interactive 8-question Studio Wizard, free Neural Voiceover, 2-tone captions, strict font-lock & automatic Visual QA."
+    }
+  ]
+}

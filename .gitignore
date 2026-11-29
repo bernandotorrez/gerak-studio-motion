@@ -1,0 +1,9 @@
+node_modules/
+package-lock.json
+skills/*/node_modules/
+skills/*/package-lock.json
+gerak-videos/
+.DS_Store
+*.log
+.env
+.env.*

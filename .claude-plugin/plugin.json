@@ -1,0 +1,21 @@
+{
+  "name": "gerak-motion",
+  "displayName": "Gerak Studio Motion",
+  "version": "1.0.0",
+  "description": "Turn a prompt into studio-grade animated motion videos (MP4) with interactive 8-question Studio Wizard, free Neural Voiceover, Gemini TTS, or ElevenLabs, 2-tone captions & automatic Visual QA.",
+  "author": {
+    "name": "bernandotorrez"
+  },
+  "repository": "https://github.com/bernandotorrez/gerak-studio-motion",
+  "license": "MIT",
+  "keywords": [
+    "motion-graphics",
+    "video-generation",
+    "explainer-video",
+    "reels",
+    "shorts",
+    "agent-skills",
+    "text-to-speech"
+  ],
+  "skills": ["./skills/"]
+}

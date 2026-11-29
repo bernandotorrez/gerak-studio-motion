@@ -1,0 +1,42 @@
+{
+  "name": "gerak-studio-motion",
+  "version": "1.0.0",
+  "description": "Universal AI agent skill & interactive installer to generate studio-grade animated motion videos (MP4) with free built-in Neural Voiceover, Gemini TTS, or ElevenLabs.",
+  "type": "module",
+  "bin": {
+    "gerak-studio-motion": "./cli/index.mjs"
+  },
+  "files": [
+    "cli/",
+    "skills/gerak-motion/SKILL.md",
+    "skills/gerak-motion/package.json",
+    "skills/gerak-motion/lib/",
+    "skills/gerak-motion/references/",
+    "skills/gerak-motion/scripts/",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "author": "bernandotorrez",
+  "homepage": "https://github.com/bernandotorrez/gerak-studio-motion",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bernandotorrez/gerak-studio-motion.git"
+  },
+  "bugs": "https://github.com/bernandotorrez/gerak-studio-motion/issues",
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "antigravity",
+    "gemini-cli",
+    "agent-skills",
+    "motion-graphics",
+    "explainer-video",
+    "video-generation",
+    "text-to-speech",
+    "ffmpeg"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "gerak-motion",
+  "version": "1.0.0",
+  "description": "Turn a prompt into studio-grade animated motion videos (MP4) with interactive Studio Wizard, free Neural Voiceover, 2-tone captions & automatic Visual QA.",
+  "author": {
+    "name": "bernandotorrez"
+  },
+  "homepage": "https://github.com/bernandotorrez/gerak-studio-motion",
+  "repository": "https://github.com/bernandotorrez/gerak-studio-motion",
+  "license": "MIT",
+  "keywords": ["motion-graphics", "video-generation", "explainer-video", "agent-skills"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Gerak Studio Motion",
+    "shortDescription": "Studio-grade animated motion videos (MP4) from a single chat prompt.",
+    "longDescription": "Universal AI agent skill that guides you through an 8-question Studio Wizard and produces frame-accurate 30fps HD MP4 videos with free built-in Neural Voiceover, Gemini TTS, or ElevenLabs, strict uniform typography, 2-tone active-word captions, and automatic Visual QA.",
+    "developerName": "bernandotorrez",
+    "category": "Creative",
+    "brandColor": "#FCD966",
+    "screenshots": ["./assets/demo-bulan-1.png", "./assets/demo-jet-1.png"]
+  }
+}

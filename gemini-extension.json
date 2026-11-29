@@ -1,0 +1,6 @@
+{
+  "name": "gerak-studio-motion",
+  "version": "1.0.0",
+  "description": "Universal AI agent skill to generate studio-grade animated explainer videos, Reels & Shorts (MP4) with free Neural Voiceover, Gemini TTS, or ElevenLabs.",
+  "contextFileName": "skills/gerak-motion/SKILL.md"
+}
