@@ -30,6 +30,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ensureRuntimeDeps } from './bootstrap.mjs';
+import { requireValidLicense } from './license.mjs';
 
 ensureRuntimeDeps();
 const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
@@ -274,6 +275,7 @@ async function synthEdgeNeural({ text, voiceName, speed }) {
 }
 
 async function main() {
+  await requireValidLicense();
   const args = parseArgs(process.argv.slice(2));
   if (!args.script || !args.out) {
     console.error('Usage: node voice.mjs --script <script.json> --out <outDir>');

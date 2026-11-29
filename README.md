@@ -58,13 +58,46 @@ Pick whichever installation method fits your AI agent. Runtime dependencies (`ms
 
 ### 1. Interactive Installer (Recommended — All Agents)
 
-One command, choose which agents you use (Claude Code, Antigravity, Gemini CLI, Cursor, Codex):
+One command — choose your AI agents (Claude Code, Antigravity, Gemini CLI, Cursor, Codex) and enter your unique **License / API Key** right during setup:
 
 ```bash
 npx github:bernandotorrez/gerak-studio-motion
 ```
 
-*(Non-interactive install to all agents at once: `npx github:bernandotorrez/gerak-studio-motion --all`)*
+Or pass your License Key directly in 1 line:
+
+```bash
+npx github:bernandotorrez/gerak-studio-motion --all --key "YOUR_LICENSE_KEY"
+```
+
+---
+
+## License / API Key Activation
+
+Every customer receives a unique, cryptographically signed **License / API Key** (stored securely at `~/.gerak-motion/license.json`, mode `0600`). You can activate it **during install** OR **anytime after install**:
+
+### Option A — Activate Directly in Chat (Easiest!)
+Open Claude Code, Antigravity, or Gemini CLI and simply paste:
+```text
+/gerak-motion aktifkan lisensi saya: YOUR_LICENSE_KEY
+```
+
+### Option B — Activate via Terminal
+```bash
+# Activate with your unique License / API Key
+node ~/.claude/skills/gerak-motion/scripts/activate.mjs --key "YOUR_LICENSE_KEY"
+
+# Check active license status
+node ~/.claude/skills/gerak-motion/scripts/activate.mjs --status
+
+# Deactivate / remove key from this device
+node ~/.claude/skills/gerak-motion/scripts/activate.mjs --deactivate
+```
+*(Or set the environment variable `GERAK_LICENSE_KEY="YOUR_LICENSE_KEY"`. If you installed for Antigravity, replace `~/.claude/skills/` with `~/.gemini/config/skills/`.)*
+
+> **For Sellers / Deployment**: `scripts/license.mjs` supports **both** instant offline Ed25519-signed keys (`GM1.<payload>.<signature>`) **and** remote online verification (`GERAK_LICENSE_API_URL` / `DEFAULT_LICENSE_API_URL` for Cloudflare Workers, Mayar.id, LemonSqueezy, or your own backend API with per-device seat limits & revocation).
+
+---
 
 ### 2. Skills Directory (`skills.sh`)
 

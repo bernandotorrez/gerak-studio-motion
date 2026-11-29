@@ -12,11 +12,28 @@ This skill lives at `<SKILL_DIR>` (the directory containing this `SKILL.md`), wi
 - `<SKILL_DIR>/lib/studio.js` — deterministic motion runtime (exact `seek(t)`, spring easings, 6fps hand-drawn `.boil`, seamless parallax `scrollStrip`, SVG `drawPath`, 2-tone active-word captions, and live HTML player).
 - `<SKILL_DIR>/scripts/voice.mjs` — **Triple Voiceover Engine**: works **100% FREE out-of-the-box** via built-in Neural TTS (`id-ID-ArdiNeural`, `id-ID-GadisNeural`, `en-US-AndrewMultilingualNeural`, etc. with exact word timestamps!), OR **Google Gemini TTS** (free AI Studio tier via `GEMINI_API_KEY`), OR **ElevenLabs** (`/with-timestamps`) when `ELEVENLABS_API_KEY` is configured! Also supports pure visual **No-TTS** mode (BGM + SFX only).
 - `<SKILL_DIR>/scripts/render.mjs` — **Visual QA (`--qa`)** + **Frame-Perfect 30fps HD MP4 Exporter** with Voiceover + Sidechain-Ducked Ambient BGM + Transition Whoosh SFX!
-- `<SKILL_DIR>/scripts/setup-elevenlabs.mjs` — 1-command helper when a user gives an ElevenLabs API key.
+- `<SKILL_DIR>/scripts/activate.mjs` — License / API Key activation & status checker (`--key "..."`, `--status`, `--deactivate`).
+- `<SKILL_DIR>/scripts/setup-elevenlabs.mjs` — 1-command helper when a user connects optional Gemini TTS or ElevenLabs API keys.
 
 ---
 
-## Step 0 — Interactive Guided Studio Wizard (WAJIB Ditanyakan Sebelum Generate!)
+## Step 0A — License / API Key Check (WAJIB Sebelum Generate!)
+
+Before starting video generation, ALWAYS verify the user's unique License / API Key:
+```bash
+node <SKILL_DIR>/scripts/activate.mjs --status
+```
+- **If the user pastes a License / API Key** (e.g. `GM1....` or says *"aktifkan lisensi saya ..."*), immediately run:
+  ```bash
+  node <SKILL_DIR>/scripts/activate.mjs --key "<USER_KEY>"
+  ```
+  Confirm activation (customer name, plan, expiry) in plain friendly language and continue!
+- **If `--status` returns `active: false` (`MISSING_LICENSE` / `EXPIRED`)**:
+  Politely ask the user to paste their unique **License / API Key** right here in chat (or run `node <SKILL_DIR>/scripts/activate.mjs --key "LICENSE_KEY_KAMU"`). Do **not** attempt to run `voice.mjs` or `render.mjs` until a valid license is active.
+
+---
+
+## Step 0B — Interactive Guided Studio Wizard (WAJIB Ditanyakan Sebelum Generate!)
 
 Whenever the user asks to create a motion video — **ALWAYS greet briefly and present this clean, easy numbered menu in ONE message** BEFORE generating files, so even complete beginners feel in full control with zero technical jargon!
 

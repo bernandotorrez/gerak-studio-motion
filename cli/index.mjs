@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Gerak Studio Motion — Interactive Universal Installer
+ * Gerak Studio Motion — Interactive Universal Installer + License Activation
  * Run via:
  *   npx github:bernandotorrez/gerak-studio-motion
- *   npx gerak-studio-motion
- *   node cli/index.mjs [--all]
+ *   npx github:bernandotorrez/gerak-studio-motion --key "GM1...."
+ *   npx github:bernandotorrez/gerak-studio-motion --all --key "GM1...."
  */
 import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
@@ -12,6 +12,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
+import { activateKey, getLicenseStatus } from '../skills/gerak-motion/scripts/license.mjs';
 
 const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SKILL_SRC = join(REPO_ROOT, 'skills', 'gerak-motion');
@@ -26,6 +27,25 @@ const AGENTS = [
 ];
 
 const COPY_ITEMS = ['SKILL.md', 'package.json', 'lib', 'references', 'scripts'];
+
+function parseCliArgs(argv) {
+  const flags = {};
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a.startsWith('--')) {
+      const k = a.slice(2);
+      const next = argv[i + 1];
+      if (!next || next.startsWith('--')) flags[k] = true;
+      else {
+        flags[k] = next;
+        i++;
+      }
+    } else if (a === '-y') {
+      flags.y = true;
+    }
+  }
+  return flags;
+}
 
 function hasCommand(cmd) {
   try {
@@ -75,33 +95,34 @@ function installTo(targetDir, depsReadyDir) {
 }
 
 async function main() {
-  const args = new Set(process.argv.slice(2));
-  const nonInteractive = args.has('--all') || args.has('-y') || !process.stdin.isTTY;
+  const flags = parseCliArgs(process.argv.slice(2));
+  const nonInteractive = Boolean(flags.all || flags.y || !process.stdin.isTTY);
 
   console.log('\n╔══════════════════════════════════════════════════════════╗');
   console.log('║        Gerak Studio Motion — Universal Installer         ║');
   console.log('║   Studio Motion Videos + Free Neural TTS for AI Agents   ║');
   console.log('╚══════════════════════════════════════════════════════════╝\n');
 
-  // Check prerequisites upfront
   const hasFfmpeg = hasCommand('ffmpeg');
   const hasBrowser = findChrome();
+  const existingLicense = await getLicenseStatus();
+
   console.log(`  Node.js : ✓ ${process.version}`);
   console.log(`  FFmpeg  : ${hasFfmpeg ? '✓ terdeteksi' : '⚠ belum terpasang (Mac: brew install ffmpeg | Win: winget install Gyan.FFmpeg)'}`);
-  console.log(`  Browser : ${hasBrowser ? '✓ Chrome / Edge terdeteksi' : '⚠ Chrome/Edge tidak ditemukan (akan butuh Chromium)'}\n`);
+  console.log(`  Browser : ${hasBrowser ? '✓ Chrome / Edge terdeteksi' : '⚠ Chrome/Edge tidak ditemukan (akan butuh Chromium)'}`);
+  console.log(`  Lisensi : ${existingLicense.active ? `✓ Aktif (${existingLicense.customer} · ${existingLicense.plan})` : '○ Belum diaktifkan'}\n`);
 
-  let selected = AGENTS.slice(0, 3); // Default: Claude Code, Antigravity, Gemini CLI
+  let selected = AGENTS.slice(0, 3);
+  let rl = null;
   if (!nonInteractive) {
+    rl = createInterface({ input: process.stdin, output: process.stdout });
     console.log('Pilih AI agent tempat memasang skill `gerak-motion`:');
     for (const a of AGENTS) {
       console.log(`  ${a.key}. ${a.name.padEnd(13)} → ${a.dir}`);
     }
     console.log('  a. Semua agent di atas (1–5)\n');
 
-    const rl = createInterface({ input: process.stdin, output: process.stdout });
     const answer = (await rl.question('Masukkan nomor (pisah koma, contoh "1,2" atau Enter untuk semua): ')).trim().toLowerCase();
-    rl.close();
-
     if (!answer || answer === 'a' || answer === 'all') {
       selected = AGENTS;
     } else {
@@ -109,8 +130,26 @@ async function main() {
       const matched = AGENTS.filter((a) => picks.has(a.key) || picks.has(a.id));
       selected = matched.length ? matched : AGENTS;
     }
-  } else if (args.has('--all')) {
+  } else if (flags.all) {
     selected = AGENTS;
+  }
+
+  // Step 2: License / API Key activation (during install via --key or interactive prompt)
+  let rawKey = String(flags.key || flags.license || '').trim();
+  if (!rawKey && rl && !existingLicense.active) {
+    console.log('\nAktivasi Lisensi / API Key Gerak Studio Motion:');
+    rawKey = (await rl.question('Masukkan License / API Key kamu (atau tekan Enter untuk aktivasi nanti): ')).trim();
+  }
+  if (rl) rl.close();
+
+  if (rawKey) {
+    const act = await activateKey(rawKey, { apiUrl: flags.api });
+    if (act.ok) {
+      console.log(`\n  ✓ Lisensi aktif untuk: ${act.customer} (paket: ${act.plan}, berlaku: ${act.expiresAt})`);
+    } else {
+      console.error(`\n  ✗ Aktivasi gagal: ${act.message}`);
+      console.error('    Skill tetap dipasang — kamu bisa aktivasi ulang kapan saja lewat activate.mjs atau langsung di chat.');
+    }
   }
 
   console.log('\nMenyiapkan runtime ringan (msedge-tts & playwright-core)...');
@@ -125,11 +164,15 @@ async function main() {
     console.log(`  ✓ ${agent.name.padEnd(13)} → ${abs}`);
   }
 
+  const finalLicense = await getLicenseStatus();
   console.log('\nSelesai! Sekarang buka Claude Code / Antigravity / Gemini CLI lalu ketik:');
   console.log('  /gerak-motion bikinin video tentang kenapa langit berwarna biru\n');
-  console.log('Opsional — kalau mau pakai Gemini TTS (gratis AI Studio) atau ElevenLabs:');
-  console.log(`  node "${join(selected[0].dir, 'scripts', 'setup-elevenlabs.mjs')}" --gemini-key "AIza..."`);
-  console.log(`  node "${join(selected[0].dir, 'scripts', 'setup-elevenlabs.mjs')}" --key "sk_..."\n`);
+
+  if (!finalLicense.active) {
+    console.log('Belum memasukkan License / API Key? Aktifkan kapan saja dengan:');
+    console.log(`  node "${join(selected[0].dir, 'scripts', 'activate.mjs')}" --key "LICENSE_KEY_KAMU"`);
+    console.log('  (atau cukup tempel License Key kamu langsung di dalam chat!)\n');
+  }
 }
 
 main().catch((err) => {

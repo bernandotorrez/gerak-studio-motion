@@ -17,6 +17,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ensureRuntimeDeps } from './bootstrap.mjs';
+import { requireValidLicense } from './license.mjs';
 
 ensureRuntimeDeps();
 const { chromium } = await import('playwright-core');
@@ -216,6 +217,7 @@ function buildMasterAudio({ durationSec, timingsPath, mood = 'cinematic', enable
 }
 
 async function main() {
+  await requireValidLicense();
   const args = parseArgs(process.argv.slice(2));
   if (!args.html) {
     console.error('Usage: node render.mjs --html <scene.html> (--qa <qaDir> | --out <video.mp4>) [--timings timings.json] [--width 1080 --height 1920 --fps 30]');
