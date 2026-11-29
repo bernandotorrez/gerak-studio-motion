@@ -1,11 +1,11 @@
-# Gerak Motion — 6 Studio Visual Presets & Strict Font Lock
+# Gerak Motion — 4 Studio Visual Presets & Strict Font Lock
 
 Every video MUST choose **exactly ONE preset** below and lock its fonts across ALL scenes so typography never drifts.
 
 ---
 
-## 1. `kawaii-story` — Friendly Science Explainer & Storytelling
-*Best for: "Why does the Moon follow us?", everyday science facts, learning tips, viral TikTok/Reels/YouTube content.*
+## 1. `kawaii-story` — Explainer Sains & Cerita Ramah
+*Best for: "Kenapa Bulan ikut kita?", fakta sains sehari-hari, tips edukasi, konten viral TikTok/Reels/YouTube.*
 
 - **Google Fonts Lock**:
   ```html
@@ -24,8 +24,8 @@ Every video MUST choose **exactly ONE preset** below and lock its fonts across A
 
 ---
 
-## 2. `editorial-history` — History Documentary & Illustrated Book
-*Best for: history (ancient empires, explorers such as Ibn Battuta, the Silk Road), biographies, cultural documentaries.*
+## 2. `editorial-history` — Dokumenter Sejarah & Buku Ilustrasi
+*Best for: Sejarah Nusantara (Sriwijaya, Majapahit, Ibnu Battuta), biografi, dokumenter kultural.*
 
 - **Google Fonts Lock**:
   ```html
@@ -45,8 +45,8 @@ Every video MUST choose **exactly ONE preset** below and lock its fonts across A
 
 ---
 
-## 3. `blueprint-3d` — Science, Technology & CAD Blueprint
-*Best for: how a jet engine works, architecture, anatomy and technology, modern data explainers.*
+## 3. `blueprint-3d` — Sains, Teknologi & Isometrik CAD
+*Best for: Cara kerja mesin jet, arsitektur, anatomi/teknologi, data explainer modern.*
 
 - **Google Fonts Lock**:
   ```html
@@ -64,8 +64,8 @@ Every video MUST choose **exactly ONE preset** below and lock its fonts across A
 
 ---
 
-## 4. `paper-cutout` — Paper Cut-out Cartoon & Fun Facts
-*Best for: "Are chickens dinosaurs?", content for kids and teens, surprising trivia.*
+## 4. `paper-cutout` — Kartun Potongan Kertas & Fakta Unik
+*Best for: "Ayam itu dinosaurus?", edukasi anak & remaja, trivia tak terduga.*
 
 - **Google Fonts Lock**:
   ```html
@@ -83,8 +83,8 @@ Every video MUST choose **exactly ONE preset** below and lock its fonts across A
 
 ---
 
-## 5. `infographic` — Modern Infographic & Data
-*Best for: viral statistics, comparisons of cities, businesses or economies ("Is the most congested city really where you think?"), sharp data presentations.*
+## 5. `infographic` — Infografis & Data Modern
+*Best for: Statistik viral, perbandingan kota/bisnis/ekonomi (ala "Kota termacet bukan Jakarta?"), presentasi data tajam.*
 
 - **Google Fonts Lock**:
   ```html
@@ -102,8 +102,8 @@ Every video MUST choose **exactly ONE preset** below and lock its fonts across A
 
 ---
 
-## 6. `isometric-3d` — Isometric 3D Animation
-*Best for: how servers, the cloud or AI work, architecture and smart cities, machines and factories, 3D room cutaways, supply chains, finance and tech systems.*
+## 6. `isometric-3d` — Animasi Isometrik 3D
+*Best for: Cara kerja server/cloud/AI, arsitektur & kota pintar, mesin & pabrik, cutaway ruangan 3D, supply chain, sistem keuangan & teknologi.*
 
 - **Google Fonts Lock**:
   ```html

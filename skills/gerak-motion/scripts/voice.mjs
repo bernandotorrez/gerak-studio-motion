@@ -31,6 +31,7 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ensureRuntimeDeps } from './bootstrap.mjs';
 import { requireValidLicense } from './gate.mjs';
+import { EDITION } from './edition.mjs';
 
 ensureRuntimeDeps();
 const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
@@ -328,15 +329,15 @@ async function main() {
               : 'edge';
 
   if (provider === 'elevenlabs' && !elevenKey) {
-    console.error('ELEVENLABS_API_KEY is not set. Run setup-elevenlabs.mjs or use provider "auto"/"edge".');
+    console.error(EDITION.messages.elevenKeyMissing);
     process.exit(1);
   }
   if (provider === 'gemini' && !geminiKey) {
-    console.error('GEMINI_API_KEY is not set. Run setup-elevenlabs.mjs --gemini-key YOUR_KEY or use provider "auto"/"edge".');
+    console.error(EDITION.messages.geminiKeyMissing);
     process.exit(1);
   }
 
-  const lang = (script.language || 'en').toLowerCase();
+  const lang = (script.language || EDITION.defaultLanguage).toLowerCase();
   const speed = Number(script.speed || 1.0);
   const voiceChoice =
     args.voice && args.voice !== 'auto'
@@ -347,7 +348,7 @@ async function main() {
           ? cfg.elevenlabsVoiceId || ELEVEN_DEFAULT_VOICE
           : provider === 'gemini'
             ? cfg.geminiVoiceId || GEMINI_DEFAULT_VOICE
-            : EDGE_DEFAULT_VOICES[lang] || EDGE_DEFAULT_VOICES[lang.slice(0, 2)] || EDGE_DEFAULT_VOICES.en;
+            : EDGE_DEFAULT_VOICES[lang] || EDGE_DEFAULT_VOICES[lang.slice(0, 2)] || EDGE_DEFAULT_VOICES[EDITION.defaultLanguage];
 
   const sceneManifest = [];
   const allWords = [];

@@ -124,7 +124,7 @@ async function verifyRemoteKey(rawKey, apiUrl) {
     return {
       valid: false,
       reason: data.reason || `REMOTE_REJECTED_${res.status}`,
-      message: data.message || `The license server rejected this key (HTTP ${res.status}).`,
+      message: data.message || `Server lisensi menolak key ini (HTTP ${res.status}).`,
     };
   }
   return {
@@ -141,7 +141,7 @@ async function verifyRemoteKey(rawKey, apiUrl) {
 export async function activateKey(rawKey, options = {}) {
   const key = String(rawKey || '').trim();
   if (!key) {
-    return { ok: false, reason: 'EMPTY_KEY', message: 'The License Key cannot be empty.' };
+    return { ok: false, reason: 'EMPTY_KEY', message: 'License / API key tidak boleh kosong.' };
   }
 
   const apiUrl = options.apiUrl || process.env.GERAK_LICENSE_API_URL || DEFAULT_LICENSE_API_URL;
@@ -160,15 +160,15 @@ export async function activateKey(rawKey, options = {}) {
     return {
       ok: false,
       reason: 'INVALID_KEY',
-      message: 'Invalid License Key format. Make sure you copied the whole key (it starts with GM1., or is the official key from your purchase).',
+      message: 'Format License Key tidak valid. Pastikan kamu menyalin seluruh License Key (diawali GM1. atau API key resmi dari pembelian).',
     };
   }
 
   if (!result.valid) {
     const msg =
       result.reason === 'EXPIRED'
-        ? `This License Key expired on ${result.expiredAt}. Please renew your license.`
-        : result.message || 'This License Key is invalid or damaged. Please check the key you copied.';
+        ? `License Key sudah kedaluwarsa pada ${result.expiredAt}. Silakan perpanjang lisensi kamu.`
+        : result.message || 'License Key tidak valid atau rusak. Periksa kembali key yang kamu salin.';
     return { ok: false, reason: result.reason, message: msg };
   }
 
@@ -207,7 +207,7 @@ export async function getLicenseStatus() {
       active: false,
       reason: 'MISSING_LICENSE',
       message:
-        'Your Gerak Studio Motion License Key is not activated yet. Activate it with:\n  node activate.mjs --key "YOUR_LICENSE_KEY"\nOr just paste your License Key in the chat!',
+        'License / API Key Gerak Studio Motion belum diaktifkan. Aktifkan dengan perintah:\n  node activate.mjs --key "LICENSE_KEY_KAMU"\nAtau tempel License Key kamu langsung di chat!',
     };
   }
 
@@ -218,7 +218,7 @@ export async function getLicenseStatus() {
       return {
         active: false,
         reason: v.reason,
-        message: v.reason === 'EXPIRED' ? `This License Key expired (${v.expiredAt}).` : 'The saved License Key is invalid.',
+        message: v.reason === 'EXPIRED' ? `License Key sudah kedaluwarsa (${v.expiredAt}).` : 'License Key tersimpan tidak valid.',
       };
     }
     return {
@@ -274,7 +274,7 @@ export async function getLicenseStatus() {
   return {
     active: false,
     reason: 'UNVERIFIED_KEY',
-    message: 'The License Key could not be verified. Please activate again with your official License Key.',
+    message: 'License Key tidak dapat diverifikasi. Aktifkan ulang dengan License Key resmi kamu.',
   };
 }
 

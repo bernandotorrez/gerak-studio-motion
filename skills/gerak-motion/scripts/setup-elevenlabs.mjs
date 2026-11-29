@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { EDITION } from './edition.mjs';
 
 const CONFIG_PATH = join(homedir(), '.gerak-motion', 'config.json');
 
@@ -83,7 +84,7 @@ async function main() {
       JSON.stringify({
         ok: true,
         connected: false,
-        note: 'No ElevenLabs API key yet. Voiceover automatically uses the free neural TTS voices. To use ElevenLabs, run: node setup-elevenlabs.mjs --key YOUR_KEY',
+        note: EDITION.messages.noElevenKeyNote,
       }),
     );
     return;

@@ -7,12 +7,14 @@
  *   node tools/pack.mjs direct [--order ID] → dist/gerak-studio-motion-direct-v<version>[-<ID>].zip
  *   node tools/pack.mjs all
  *
- * Agensi edition (marketplace): only the skill folder, zipped as `gerak-motion/` with SKILL.md
- * inside (Agensi's required layout). No License Key step, no licence module, no licence server
- * call, no links to other stores or repositories, text files only. The build fails if any of
- * that slips through.
+ * Agensi edition (marketplace, global): only the skill folder, zipped as `gerak-motion/` with
+ * SKILL.md inside (Agensi's required layout), with editions/agensi/ laid over it: English
+ * SKILL.md and references, keyless gate.mjs, English edition.mjs. No licence module, no licence
+ * server call, no links to other stores or repositories, text files only. The build fails if any
+ * of that slips through.
  *
- * Direct edition (Lynk / own buyers): the full installer package with License Key activation.
+ * Direct edition (Lynk / Indonesian buyers): the full installer package in Indonesian, with
+ * License Key activation.
  * `--order` adds a LICENSE-NOTICE.txt naming the buyer's order, so a leaked copy can be traced.
  */
 import { execFileSync } from 'node:child_process';
@@ -38,6 +40,7 @@ const AGENSI_FORBIDDEN = [
   [/lynk\.id/i, 'link to another store'],
   [/gerakstudio\.web\.id/i, 'link to the own website'],
   [/github\.com\/bernandotorrez|npx github:/i, 'link to the repository'],
+  [/\b(Rekomendasi|WAJIB|Pilih|kamu|Kamu|belum|Silakan|detik)\b/, 'Indonesian text in the English edition'],
 ];
 const AGENSI_ALLOWED_EXT = new Set(['.md', '.mjs', '.js', '.json']);
 
@@ -127,19 +130,24 @@ function packAgensi(syncTo) {
 
   const excluded = new Set(AGENSI_EXCLUDED_FILES.map((f) => join(SKILL_DIR, f)));
   copyTree(SKILL_DIR, folder, (p) => excluded.has(p));
-  cpSync(join(ROOT, 'editions', 'agensi', 'gate.mjs'), join(folder, 'scripts', 'gate.mjs'));
-
-  const mdPath = join(folder, 'SKILL.md');
-  const md = readFileSync(mdPath, 'utf8')
-    .replace(/<!-- edition:direct -->[\s\S]*?<!-- \/edition:direct -->\n*/g, '')
-    .replace('## Step 0B —', '## Step 0 —');
-  writeFileSync(mdPath, md);
+  applyOverlay(join(ROOT, 'editions', 'agensi'), folder);
 
   for (const f of readdirSync(join(folder, 'scripts'))) chmodSync(join(folder, 'scripts', f), 0o755);
 
   validateAgensi(folder);
   zipFolder(stage, SKILL_NAME, join(DIST, `${SKILL_NAME}-agensi-v${VERSION}.zip`));
   if (syncTo) syncToRepo(folder, syncTo);
+}
+
+// The overlay holds the English texts and the keyless gate/edition modules. Each overlay file must
+// replace a file that exists in the base skill, so a rename there can't leave a stale copy behind.
+function applyOverlay(overlayDir, folder) {
+  for (const file of walk(overlayDir)) {
+    const rel = relative(overlayDir, file);
+    const target = join(folder, rel);
+    if (!existsSync(target)) throw new Error(`overlay file ${rel} has no counterpart in skills/${SKILL_NAME}`);
+    cpSync(file, target);
+  }
 }
 
 // Mirrors the validated build into the gerak-studio-motion-agensi repo. Only its gerak-motion/

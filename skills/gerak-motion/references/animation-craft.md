@@ -25,7 +25,7 @@ At **every single timestamp `t`**, at least 3 layers must be organically alive:
 
 ---
 
-## 3. Signature Explainer Visual Devices (Use 2–3 Per Video!)
+## 3. Signature MotionFormat Visual Devices (Use 2–3 Per Video!)
 1. **Animated Highlight Pill**:
    Place a warm yellow/gold rounded pill behind key hook words that slides in (`scaleX: 0 → 1` with `ease.outExpo`) right when the narrator speaks that word!
 2. **Drawn-On Hand Circle + Curved Arrow + Note**:
