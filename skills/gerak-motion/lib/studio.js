@@ -188,7 +188,19 @@
    * Main bootstrapper called by each generated video HTML:
    *   GerakStudio.init({ duration, fps, width, height, timings, boilScale, onFrame })
    */
+  // Caption rows are usually flex containers, which drop the literal spaces between word spans.
+  // A small per-word margin keeps words apart even when a page sets a tiny (or no) gap and the
+  // active word is scaled up. Prepended to <head> so the page's own CSS can still override it.
+  function ensureBaseStyles() {
+    if (document.getElementById('gerak-base-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'gerak-base-styles';
+    style.textContent = '#gerak-captions .cap-word{margin-inline:0.12em}';
+    document.head.prepend(style);
+  }
+
   function init(config) {
+    ensureBaseStyles();
     const duration = Number(config.duration || 16);
     const fps = Number(config.fps || 30);
     const boilScale = config.boilScale ?? 2.0;
