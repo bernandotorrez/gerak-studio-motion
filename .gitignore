@@ -7,3 +7,4 @@ gerak-videos/
 *.log
 .env
 .env.*
+dist/

@@ -30,7 +30,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { ensureRuntimeDeps } from './bootstrap.mjs';
-import { requireValidLicense } from './license.mjs';
+import { requireValidLicense } from './gate.mjs';
 
 ensureRuntimeDeps();
 const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
@@ -219,7 +219,26 @@ async function synthElevenLabs({ text, voiceId, apiKey, speed, modelId }) {
   return { audio, words };
 }
 
-async function synthEdgeNeural({ text, voiceName, speed }) {
+// The free Edge read-aloud service sometimes drops the stream mid-synthesis; a retry almost always succeeds.
+const EDGE_ATTEMPTS = 4;
+
+async function synthEdgeNeural(opts) {
+  let lastErr;
+  for (let attempt = 1; attempt <= EDGE_ATTEMPTS; attempt++) {
+    try {
+      return await synthEdgeOnce(opts);
+    } catch (err) {
+      lastErr = err;
+      if (attempt < EDGE_ATTEMPTS) {
+        process.stderr.write(`[gerak-motion] Neural TTS attempt ${attempt} failed (${err.message}); retrying...\n`);
+        await new Promise((r) => setTimeout(r, 1000 * attempt));
+      }
+    }
+  }
+  throw lastErr;
+}
+
+async function synthEdgeOnce({ text, voiceName, speed }) {
   const tts = new MsEdgeTTS();
   await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3, {
     wordBoundaryEnabled: true,
@@ -232,6 +251,8 @@ async function synthEdgeNeural({ text, voiceName, speed }) {
 
   audioStream.on('data', (d) => chunks.push(d));
   if (metadataStream) {
+    // A dropped connection errors both streams; audioStream's handler below rejects, this one must not crash.
+    metadataStream.on('error', () => {});
     metadataStream.on('data', (d) => {
       try {
         const parsed = JSON.parse(d.toString());
@@ -252,21 +273,24 @@ async function synthEdgeNeural({ text, voiceName, speed }) {
     });
   }
 
-  await new Promise((resolveDone, rejectDone) => {
-    const timer = setTimeout(() => rejectDone(new Error('Edge Neural TTS timed out (25s)')), 25_000);
-    audioStream.on('end', () => {
-      clearTimeout(timer);
-      resolveDone();
-    });
-    audioStream.on('error', (err) => {
-      clearTimeout(timer);
-      rejectDone(err);
-    });
-  });
   try {
-    tts.close();
-  } catch {
-    // ignore close errors
+    await new Promise((resolveDone, rejectDone) => {
+      const timer = setTimeout(() => rejectDone(new Error('Edge Neural TTS timed out (25s)')), 25_000);
+      audioStream.on('end', () => {
+        clearTimeout(timer);
+        resolveDone();
+      });
+      audioStream.on('error', (err) => {
+        clearTimeout(timer);
+        rejectDone(err);
+      });
+    });
+  } finally {
+    try {
+      tts.close();
+    } catch {
+      // ignore close errors
+    }
   }
 
   const audio = Buffer.concat(chunks);
@@ -304,15 +328,15 @@ async function main() {
               : 'edge';
 
   if (provider === 'elevenlabs' && !elevenKey) {
-    console.error('ELEVENLABS_API_KEY belum diset. Jalankan setup-elevenlabs.mjs atau gunakan provider "auto"/"edge".');
+    console.error('ELEVENLABS_API_KEY is not set. Run setup-elevenlabs.mjs or use provider "auto"/"edge".');
     process.exit(1);
   }
   if (provider === 'gemini' && !geminiKey) {
-    console.error('GEMINI_API_KEY belum diset. Jalankan setup-elevenlabs.mjs --gemini-key YOUR_KEY atau gunakan provider "auto"/"edge".');
+    console.error('GEMINI_API_KEY is not set. Run setup-elevenlabs.mjs --gemini-key YOUR_KEY or use provider "auto"/"edge".');
     process.exit(1);
   }
 
-  const lang = (script.language || 'id').toLowerCase();
+  const lang = (script.language || 'en').toLowerCase();
   const speed = Number(script.speed || 1.0);
   const voiceChoice =
     args.voice && args.voice !== 'auto'
@@ -323,7 +347,7 @@ async function main() {
           ? cfg.elevenlabsVoiceId || ELEVEN_DEFAULT_VOICE
           : provider === 'gemini'
             ? cfg.geminiVoiceId || GEMINI_DEFAULT_VOICE
-            : EDGE_DEFAULT_VOICES[lang] || EDGE_DEFAULT_VOICES[lang.slice(0, 2)] || EDGE_DEFAULT_VOICES.id;
+            : EDGE_DEFAULT_VOICES[lang] || EDGE_DEFAULT_VOICES[lang.slice(0, 2)] || EDGE_DEFAULT_VOICES.en;
 
   const sceneManifest = [];
   const allWords = [];

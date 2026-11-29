@@ -127,7 +127,7 @@
   }
 
   /**
-   * 2-Tone Active-Word Kinetic Captions (MotionFormat style).
+   * 2-Tone Active-Word Kinetic Captions (explainer style).
    * Groups words into punchy 2-3 word beats so captions NEVER clutter the frame.
    */
   function buildCaptionCues(words, maxWords = 3) {

@@ -4,11 +4,12 @@
 
 ## 1. FREE Built-in Neural TTS (Default — Zero API Key Needed!)
 Works immediately out of the box with zero account, zero API key, and real `WordBoundary` timestamps for 2-tone active-word captions:
-- `id-ID-ArdiNeural` — Pria Indonesia (berwibawa, cocok dokumenter & explainer sains)
-- `id-ID-GadisNeural` — Wanita Indonesia (ramah, hangat, cocok edukasi & storytelling)
-- `en-US-AndrewMultilingualNeural` — Warm English/Multilingual male narrator
-- `en-US-AvaMultilingualNeural` — Expressive English/Multilingual female narrator
+- `en-US-AndrewMultilingualNeural` — Warm English/multilingual male narrator (default for English and unknown languages)
+- `en-US-AvaMultilingualNeural` — Expressive English/multilingual female narrator
 - `en-US-BrianMultilingualNeural` — Deep documentary English male narrator
+- `id-ID-ArdiNeural` — Indonesian male (authoritative; documentaries and science explainers)
+- `id-ID-GadisNeural` — Indonesian female (warm and friendly; education and storytelling)
+- Any other Edge neural voice by its full name, for example `es-ES-AlvaroNeural`, `fr-FR-DeniseNeural`, `pt-BR-FranciscaNeural`, `hi-IN-MadhurNeural`, `ja-JP-NanamiNeural`. Set it as `"voice"` in `script.json`.
 
 ## 2. Google Gemini TTS (Free Daily Tier via Google AI Studio)
 Uses `gemini-2.5-flash-preview-tts` with expressive voices (`Orus`, `Kore`, `Puck`, `Aoede`, `Charon`, `Fenrir`):
@@ -27,10 +28,10 @@ node <SKILL_DIR>/scripts/setup-elevenlabs.mjs --list-voices
 node <SKILL_DIR>/scripts/setup-elevenlabs.mjs --key "sk_..." --voice "VOICE_ID"
 ```
 - Saved securely to `~/.gerak-motion/config.json` (mode `0600`).
-- Uses `eleven_multilingual_v2` via `/with-timestamps` so Indonesian & English both sound natural with exact word timings.
+- Uses `eleven_multilingual_v2` via `/with-timestamps` so English, Indonesian and other languages sound natural with exact word timings.
 
 ## 4. No-TTS Visual-First Mode
-If the user asks for a video without voiceover (e.g. *"tanpa TTS"*), skip `voice.mjs`, pass a simple `timings.json` with `scenes` boundaries and `words: []`, and render crisp visual cards/telemetry + ambient BGM + transition whoosh SFX!
+If the user asks for a video without voiceover (e.g. *"no voiceover"*), skip `voice.mjs`, pass a simple `timings.json` with `scenes` boundaries and `words: []`, and render crisp visual cards/telemetry + ambient BGM + transition whoosh SFX!
 
 ## Narration Craft Tips
 - Keep each scene narration **10–18 words** (3.5–5.5 seconds spoken).

@@ -6,6 +6,12 @@
   "bin": {
     "gerak-studio-motion": "./cli/index.mjs"
   },
+  "scripts": {
+    "pack": "node tools/pack.mjs all",
+    "pack:agensi": "node tools/pack.mjs agensi",
+    "pack:direct": "node tools/pack.mjs direct",
+    "sync:agensi": "node tools/pack.mjs agensi --to ../gerak-studio-motion-agensi"
+  },
   "files": [
     "cli/",
     "skills/gerak-motion/SKILL.md",

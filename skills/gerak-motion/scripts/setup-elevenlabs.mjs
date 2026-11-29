@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Helper mudah untuk menyambungkan ElevenLabs (opsional — tanpa ini voiceover tetap jalan GRATIS pakai Neural TTS).
+ * Easy helper to connect ElevenLabs or Gemini TTS (optional: without it, voiceover still works for FREE with neural TTS).
  *
  * Contoh:
  *   node setup-elevenlabs.mjs --key sk_xxxxxxxx
@@ -83,7 +83,7 @@ async function main() {
       JSON.stringify({
         ok: true,
         connected: false,
-        note: 'Belum ada API key ElevenLabs. Voiceover otomatis memakai Neural TTS gratis (id-ID-ArdiNeural / id-ID-GadisNeural). Untuk pakai ElevenLabs, jalankan: node setup-elevenlabs.mjs --key YOUR_KEY',
+        note: 'No ElevenLabs API key yet. Voiceover automatically uses the free neural TTS voices. To use ElevenLabs, run: node setup-elevenlabs.mjs --key YOUR_KEY',
       }),
     );
     return;

@@ -17,7 +17,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ensureRuntimeDeps } from './bootstrap.mjs';
-import { requireValidLicense } from './license.mjs';
+import { requireValidLicense } from './gate.mjs';
 
 ensureRuntimeDeps();
 const { chromium } = await import('playwright-core');
