@@ -40,6 +40,8 @@ At **every single timestamp `t`**, at least 3 layers must be organically alive:
    - Translucent radial/conic light beam sweeping onto a subject, paired with a dark stylized silhouette shadow behind it!
 5. **Physical Scene Transitions**:
    - Never hard-cut abruptly! Use **0.45s cross-dissolve + zoom-push**, **curled parchment wipe**, or **iris circle reveal** aligned exactly to `timings.scenes[i].startSec`!
+6. **True 30° Isometric 3D Worlds (`GerakStudio.iso`)**:
+   - For `isometric-3d` videos, render an isometric blueprint floor (`iso.drawGrid`), sort all 3D buildings/machines back-to-front with `iso.sortPainter(items)`, animate blocks dropping in or rising with `ease.outBack`, lift outer roofs/shells upward (`z += 120 * seg(...)`) for exploded cutaway reveals, and connect components with glowing 3D pulses (`iso.drawFlow`)!
 
 ---
 

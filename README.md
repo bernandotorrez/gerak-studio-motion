@@ -155,7 +155,7 @@ Open your AI agent (e.g. `claude` in any working folder) and type:
 
 The skill guides you **one question at a time** (using clickable choice cards in Claude Code & Antigravity, or clean numbered prompts in CLI) — skipping any setting you already mentioned and automatically skipping voice/subtitle questions if you choose *No Narration*. Type **`Gas`** anytime to jump straight in with all recommended defaults:
 
-1. **Gaya Visual**: `1` Animasi 2D Explainer · `2` Animasi 3D / Blueprint · `3` Dokumenter Sejarah · `4` Kartun Paper Cutout · `5` Infografis Data
+1. **Gaya Visual**: `1` Animasi 2D Explainer · `2` Animasi Isometrik 3D · `3` Animasi 3D / Blueprint · `4` Dokumenter Sejarah · `5` Kartun Paper Cutout · `6` Infografis Data
 2. **Ukuran Video**: `1` Vertikal `9:16` (TikTok/Reels/Shorts) · `2` Horizontal `16:9` (YouTube) · `3` Kotak `1:1`
 3. **Durasi**: `1` Singkat (~15–20 dtk) · `2` Sedang (~30 dtk) · `3` Panjang (~45–60 dtk) · `4` Otomatis mengikuti panjang narasi
 4. **Narasi Suara**: `1` Ya (Gratis Neural Bawaan) · `2` Ya (Gemini / ElevenLabs) · `3` Tidak (Visual Saja)
@@ -175,17 +175,18 @@ Reply quickly with numbers (e.g. `1, 1, 2, 1, 1, 1, 1, 1`) — or simply type **
 
 ---
 
-## 5 Visual Styles
+## 6 Visual Styles
 
 Every style locks a single cohesive typography system in [`skills/gerak-motion/references/styles.md`](skills/gerak-motion/references/styles.md):
 
 | # | Preset | Best For | Locked Fonts |
 | :-: | :--- | :--- | :--- |
 | 1 | `kawaii-story` | Science explainers, viral Reels/Shorts (*"Kenapa Bulan ikut kita?"*) | `Plus Jakarta Sans` + `Kalam` |
-| 2 | `blueprint-3d` | Tech, engineering, exploded CAD cutaway (*"Cara Kerja Mesin Jet"*) | `Space Grotesk` + `JetBrains Mono` |
-| 3 | `editorial-history` | History documentaries, storybook maps (*"Ibnu Battuta"*, *"Sriwijaya"*) | `Playfair Display` + `Plus Jakarta Sans` + `Kalam` |
-| 4 | `paper-cutout` | Fun trivia, spotlight & cast shadows (*"Ayam Itu Dinosaurus?"*) | `Fredoka` + `Plus Jakarta Sans` |
-| 5 | `infographic` | Data storytelling, rankings, animated gauges & comparisons | `Plus Jakarta Sans` + `JetBrains Mono` |
+| 2 | `isometric-3d` | Isometric 3D worlds, servers/cloud, smart cities, exploded machines (`GerakStudio.iso` built-in!) | `Space Grotesk` + `JetBrains Mono` |
+| 3 | `blueprint-3d` | Tech, engineering, exploded CAD cutaway (*"Cara Kerja Mesin Jet"*) | `Space Grotesk` + `JetBrains Mono` |
+| 4 | `editorial-history` | History documentaries, storybook maps (*"Ibnu Battuta"*, *"Sriwijaya"*) | `Playfair Display` + `Plus Jakarta Sans` + `Kalam` |
+| 5 | `paper-cutout` | Fun trivia, spotlight & cast shadows (*"Ayam Itu Dinosaurus?"*) | `Fredoka` + `Plus Jakarta Sans` |
+| 6 | `infographic` | Data storytelling, rankings, animated gauges & comparisons | `Plus Jakarta Sans` + `JetBrains Mono` |
 
 ---
 

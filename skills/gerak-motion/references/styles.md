@@ -99,3 +99,26 @@ Every video MUST choose **exactly ONE preset** below and lock its fonts across A
   - Alert / comparison accent: `#F43F5E` (rose) vs `#10B981` (emerald ideal zone)
 - **Signature Visuals**: Animated progress/gauge bars (`7%` vs `ideal 12–15%`), spring-animated bar/donut charts, clean card stacks, smooth tabular-nums count-up, crisp hairline dividers.
 - **Audio Mood**: `--mood tech`
+
+---
+
+## 6. `isometric-3d` — Animasi Isometrik 3D
+*Best for: Cara kerja server/cloud/AI, arsitektur & kota pintar, mesin & pabrik, cutaway ruangan 3D, supply chain, sistem keuangan & teknologi.*
+
+- **Google Fonts Lock**:
+  ```html
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  ```
+- **Font Roles (STRICT)**:
+  - Headlines, Stage Titles & 2-Tone Captions: `'Space Grotesk', sans-serif` (700)
+  - Telemetry HUD (`×16 ZOOM`), Isometric Node Labels & 45° Callouts: `'JetBrains Mono', monospace` (500/700)
+- **3-Face Directional Lighting Palette**:
+  - Stage base: Deep architectural navy `#0B1524` → `#13263E` with isometric blueprint floor grid (`GerakStudio.iso.drawGrid`)
+  - Neutral structure blocks: Top `#E2E8F0` · Left `#94A3B8` · Right `#475569`
+  - Hero accent blocks (Cyan): Top `#67E8F9` · Left `#22D3EE` · Right `#0E7490`
+  - Energy / alert blocks (Amber): Top `#FDE68A` · Left `#F59E0B` · Right `#B45309`
+  - Growth / active blocks (Emerald): Top `#86EFAC` · Left `#22C55E` · Right `#15803D`
+- **Built-In Engine (`GerakStudio.iso`)**:
+  - Always use `GerakStudio.iso.drawGrid`, `iso.drawBox`, `iso.drawCylinder`, `iso.drawFlow`, and `iso.sortPainter` in `studio.js`!
+  - Signature choreography: staggered spring drop-in tiles/towers (`z: 180 → 0`), exploded roof/cutaway lift (`z: 0 → +130`), glowing animated 3D data/energy packets traveling along isometric rails (`iso.drawFlow`), subtle breathing camera zoom, and 45° elbow callouts!
+- **Audio Mood**: `--mood tech`

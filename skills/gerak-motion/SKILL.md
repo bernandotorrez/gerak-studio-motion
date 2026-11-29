@@ -51,7 +51,8 @@ Instead, ask **ONE question at a time (1 per 1)** so the experience feels effort
 
 1. **Step 1 — Gaya Visual**:
    - `Animasi 2D Explainer (Rekomendasi — ilustrasi hidup, garis goyang tangan, panah & catatan)`
-   - `Animasi 3D / Blueprint Teknis (kedalaman 3D, zoom HUD, partikel aliran)`
+   - `Animasi Isometrik 3D (dunia 3D isometrik, blok/gedung/mesin bongkar pasang, aliran energi menyala)`
+   - `Animasi 3D / Blueprint Teknis (cutaway teknis, zoom HUD, partikel aliran)`
    - `Dokumenter & Sejarah Lukis (peta & ilustrasi klasik, sinematik hangat)`
    - `Kartun Potongan Kertas (tekstur kertas, lampu sorot & bayangan lucu)`
    - `Infografis & Data Modern (grafik bergerak, angka besar, perbandingan tajam)`
@@ -86,7 +87,7 @@ Instead, ask **ONE question at a time (1 per 1)** so the experience feels effort
 *(After the final question — or right after `"Gas"` — print a 1-line summary of the selected setup and IMMEDIATELY begin Step 1 of production!)*
 
 ### Honor Every Single User Answer Strictly!
-- **Style choice** → maps to `kawaii-story` (1), `blueprint-3d` (2), `editorial-history` (3), `paper-cutout` (4), or `infographic` (5) in `references/styles.md`.
+- **Style choice** → maps to `kawaii-story` (1), `isometric-3d` (2), `blueprint-3d` (3), `editorial-history` (4), `paper-cutout` (5), or `infographic` (6) in `references/styles.md`. For `isometric-3d`, ALWAYS use `GerakStudio.iso` (`drawGrid`, `drawBox`, `drawCylinder`, `drawFlow`, `sortPainter`) from `studio.js`!
 - **Format choice** → `9:16` (`1080×1920`), `16:9` (`1920×1080`), or `1:1` (`1080×1080`).
 - **Duration choice (STRICT Word-Budget Calibration!)**:
   Actual video duration with TTS is governed by spoken narration length (**~2.0–2.2 words/sec in Indonesian**, **~2.4–2.6 words/sec in English**, including pauses + `0.35s` scene transitions). NEVER overwrite a script that balloons past the user's target!

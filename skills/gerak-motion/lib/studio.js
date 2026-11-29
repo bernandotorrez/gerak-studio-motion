@@ -289,6 +289,225 @@
     });
   }
 
+  /**
+   * True 30-degree Isometric 3D Canvas Toolkit (`GerakStudio.iso`)
+   * Deterministic painter-sorted 3D isometric projection for buildings, servers,
+   * exploded machines, cities, and architectural cutaways.
+   */
+  const ISO_COS = Math.cos(Math.PI / 6); // 0.8660254
+  const ISO_SIN = 0.5;
+
+  const iso = {
+    /** Project 3D world coords (x right-down, y left-down, z up) to 2D canvas (sx, sy). */
+    project(x, y, z, ox = 540, oy = 960, scale = 1) {
+      return {
+        x: ox + (x - y) * ISO_COS * scale,
+        y: oy + (x + y) * ISO_SIN * scale - z * scale,
+      };
+    },
+
+    /** Draw a crisp isometric blueprint floor grid on Canvas 2D. */
+    drawGrid(ctx, { cols = 8, rows = 8, tile = 54, ox = 540, oy = 1120, color = 'rgba(92, 225, 230, 0.14)', lineWidth = 1.4 } = {}) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      const halfC = (cols * tile) / 2;
+      const halfR = (rows * tile) / 2;
+      for (let i = 0; i <= cols; i++) {
+        const x = -halfC + i * tile;
+        const a = iso.project(x, -halfR, 0, ox, oy);
+        const b = iso.project(x, halfR, 0, ox, oy);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      for (let j = 0; j <= rows; j++) {
+        const y = -halfR + j * tile;
+        const a = iso.project(-halfC, y, 0, ox, oy);
+        const b = iso.project(halfC, y, 0, ox, oy);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    /** Draw a 3-face directionally-lit 3D isometric box with optional soft shadow & rim highlight. */
+    drawBox(ctx, opts) {
+      const {
+        x = 0,
+        y = 0,
+        z = 0,
+        w = 80,
+        d = 80,
+        h = 80,
+        ox = 540,
+        oy = 960,
+        scale = 1,
+        top = '#E2E8F0',
+        left = '#94A3B8',
+        right = '#475569',
+        stroke = 'rgba(255,255,255,0.22)',
+        shadow = false,
+      } = opts;
+      const P = (px, py, pz) => iso.project(px, py, pz, ox, oy, scale);
+
+      ctx.save();
+      if (shadow && z >= 0) {
+        const s0 = P(x + 8, y + 8, 0);
+        const s1 = P(x + w + 8, y + 8, 0);
+        const s2 = P(x + w + 8, y + d + 8, 0);
+        const s3 = P(x + 8, y + d + 8, 0);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.36)';
+        ctx.beginPath();
+        ctx.moveTo(s0.x, s0.y);
+        ctx.lineTo(s1.x, s1.y);
+        ctx.lineTo(s2.x, s2.y);
+        ctx.lineTo(s3.x, s3.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      const b0 = P(x, y, z);
+      const b1 = P(x + w, y, z);
+      const b2 = P(x + w, y + d, z);
+      const b3 = P(x, y + d, z);
+      const t0 = P(x, y, z + h);
+      const t1 = P(x + w, y, z + h);
+      const t2 = P(x + w, y + d, z + h);
+      const t3 = P(x, y + d, z + h);
+
+      // Left face (y + d front-left)
+      ctx.beginPath();
+      ctx.moveTo(b3.x, b3.y);
+      ctx.lineTo(b2.x, b2.y);
+      ctx.lineTo(t2.x, t2.y);
+      ctx.lineTo(t3.x, t3.y);
+      ctx.closePath();
+      ctx.fillStyle = left;
+      ctx.fill();
+
+      // Right face (x + w front-right)
+      ctx.beginPath();
+      ctx.moveTo(b1.x, b1.y);
+      ctx.lineTo(b2.x, b2.y);
+      ctx.lineTo(t2.x, t2.y);
+      ctx.lineTo(t1.x, t1.y);
+      ctx.closePath();
+      ctx.fillStyle = right;
+      ctx.fill();
+
+      // Top face
+      ctx.beginPath();
+      ctx.moveTo(t0.x, t0.y);
+      ctx.lineTo(t1.x, t1.y);
+      ctx.lineTo(t2.x, t2.y);
+      ctx.lineTo(t3.x, t3.y);
+      ctx.closePath();
+      ctx.fillStyle = top;
+      ctx.fill();
+
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        // Crisp specular ridge on front vertical edge
+        ctx.beginPath();
+        ctx.moveTo(t2.x, t2.y);
+        ctx.lineTo(b2.x, b2.y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    /** Draw a smooth metallic 3D isometric vertical cylinder (tank, tower, rotor, server core). */
+    drawCylinder(ctx, opts) {
+      const {
+        x = 0,
+        y = 0,
+        z = 0,
+        r = 42,
+        h = 90,
+        ox = 540,
+        oy = 960,
+        scale = 1,
+        top = '#E2E8F0',
+        sideLight = '#94A3B8',
+        sideDark = '#334155',
+        stroke = 'rgba(255,255,255,0.28)',
+      } = opts;
+      const bot = iso.project(x, y, z, ox, oy, scale);
+      const topC = iso.project(x, y, z + h, ox, oy, scale);
+      const rx = r * ISO_COS * scale;
+      const ry = r * ISO_SIN * scale;
+
+      ctx.save();
+      const grad = ctx.createLinearGradient(bot.x - rx, bot.y, bot.x + rx, bot.y);
+      grad.addColorStop(0, sideDark);
+      grad.addColorStop(0.32, sideLight);
+      grad.addColorStop(0.62, sideDark);
+      grad.addColorStop(1, '#0F172A');
+
+      // Cylinder body
+      ctx.beginPath();
+      ctx.ellipse(bot.x, bot.y, rx, ry, 0, 0, Math.PI);
+      ctx.lineTo(topC.x - rx, topC.y);
+      ctx.ellipse(topC.x, topC.y, rx, ry, 0, Math.PI, 0, true);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Top cap ellipse
+      ctx.beginPath();
+      ctx.ellipse(topC.x, topC.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = top;
+      ctx.fill();
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
+    /** Draw an animated glowing energy/data pulse traveling between two 3D isometric points. */
+    drawFlow(ctx, { from, to, t, speed = 0.65, count = 3, color = '#5CE1E6', ox = 540, oy = 960, scale = 1, width = 4 } = {}) {
+      const a = iso.project(from[0], from[1], from[2] || 0, ox, oy, scale);
+      const b = iso.project(to[0], to[1], to[2] || 0, ox, oy, scale);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = width * 0.75;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < count; i++) {
+        const p = ((t * speed) + i / count) % 1;
+        const px = lerp(a.x, b.x, p);
+        const py = lerp(a.y, b.y, p);
+        ctx.globalAlpha = Math.sin(p * Math.PI);
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(px, py, width * 1.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    },
+
+    /** Painter's algorithm sort key for isometric objects: back-to-front rendering. */
+    sortPainter(items) {
+      return [...items].sort((a, b) => (a.x + a.y + (a.z || 0) * 0.01) - (b.x + b.y + (b.z || 0) * 0.01));
+    },
+  };
+
   window.GerakStudio = {
     clamp,
     lerp,
@@ -300,6 +519,7 @@
     drawPath,
     scrollStrip,
     buildCaptionCues,
+    iso,
     init,
   };
 })();
