@@ -1,4 +1,4 @@
-# Gerak Motion — Studio Animation Craft Playbook
+# Gerak Motion Studio — Studio Animation Craft Playbook
 
 What separates a jaw-dropping studio motion video from an amateur slide deck? Follow every principle below.
 

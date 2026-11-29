@@ -1,4 +1,4 @@
-# Gerak Motion — 6 Studio Visual Presets & Strict Font Lock
+# Gerak Motion Studio — 6 Studio Visual Presets & Strict Font Lock
 
 Every video MUST choose **exactly ONE preset** below and lock its fonts across ALL scenes so typography never drifts.
 

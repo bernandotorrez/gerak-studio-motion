@@ -2,12 +2,13 @@
 /**
  * Builds the two sellable editions of the skill from one codebase.
  *
- *   node tools/pack.mjs agensi              → dist/gerak-motion-agensi-v<version>.zip
- *   node tools/pack.mjs agensi --to <repo>  → also replaces <repo>/gerak-motion/ with the build
+ *   node tools/pack.mjs agensi              → dist/gerak-motion-studio-agensi-v<version>.zip
+ *   node tools/pack.mjs agensi --to <repo>  → also replaces <repo>/gerak-motion-studio/ with the build
  *   node tools/pack.mjs direct [--order ID] → dist/gerak-studio-motion-direct-v<version>[-<ID>].zip
  *   node tools/pack.mjs all
  *
- * Agensi edition (marketplace, global): only the skill folder, zipped as `gerak-motion/` with
+ * Agensi edition (marketplace, global): only the skill folder, renamed and zipped as
+ * `gerak-motion-studio/` with
  * SKILL.md inside (Agensi's required layout), with editions/agensi/ laid over it: English
  * SKILL.md and references, keyless gate.mjs, English edition.mjs. No licence module, no licence
  * server call, no links to other stores or repositories, text files only. The build fails if any
@@ -24,6 +25,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SKILL_NAME = 'gerak-motion';
+// English marketplace name; its SKILL.md frontmatter `name` must match (Agensi rule).
+const AGENSI_SKILL_NAME = 'gerak-motion-studio';
 const SKILL_DIR = join(ROOT, 'skills', SKILL_NAME);
 const DIST = join(ROOT, 'dist');
 const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
@@ -124,7 +127,7 @@ function validateAgensi(folder) {
 
 function packAgensi(syncTo) {
   const stage = join(DIST, 'agensi');
-  const folder = join(stage, SKILL_NAME);
+  const folder = join(stage, AGENSI_SKILL_NAME);
   rmSync(stage, { recursive: true, force: true });
   mkdirSync(stage, { recursive: true });
 
@@ -135,7 +138,7 @@ function packAgensi(syncTo) {
   for (const f of readdirSync(join(folder, 'scripts'))) chmodSync(join(folder, 'scripts', f), 0o755);
 
   validateAgensi(folder);
-  zipFolder(stage, SKILL_NAME, join(DIST, `${SKILL_NAME}-agensi-v${VERSION}.zip`));
+  zipFolder(stage, AGENSI_SKILL_NAME, join(DIST, `${AGENSI_SKILL_NAME}-agensi-v${VERSION}.zip`));
   if (syncTo) syncToRepo(folder, syncTo);
 }
 
@@ -150,13 +153,15 @@ function applyOverlay(overlayDir, folder) {
   }
 }
 
-// Mirrors the validated build into the gerak-studio-motion-agensi repo. Only its gerak-motion/
-// folder is replaced, so that repo's README, .gitignore and git history stay untouched.
+// Mirrors the validated build into the gerak-studio-motion-agensi repo. Only its skill folder is
+// replaced (plus the pre-rename gerak-motion/ folder, if still there), so that repo's README,
+// .gitignore and git history stay untouched.
 function syncToRepo(folder, repoDir) {
   const repo = resolve(ROOT, repoDir);
   if (!existsSync(join(repo, '.git'))) throw new Error(`--to ${repoDir}: not a git repository (${repo})`);
-  const target = join(repo, SKILL_NAME);
+  const target = join(repo, AGENSI_SKILL_NAME);
   rmSync(target, { recursive: true, force: true });
+  rmSync(join(repo, SKILL_NAME), { recursive: true, force: true });
   cpSync(folder, target, { recursive: true });
   console.log(`✓ synced build to ${relative(ROOT, target) || target}`);
 }
