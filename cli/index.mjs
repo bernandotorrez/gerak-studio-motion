@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Gerak Studio Motion — Interactive Universal Installer + License Activation
- * Run via:
- *   npx github:bernandotorrez/gerak-studio-motion
- *   npx github:bernandotorrez/gerak-studio-motion --key "GM1...."
- *   npx github:bernandotorrez/gerak-studio-motion --all --key "GM1...."
+ * Run via the one-click installers (Pasang-Mac.command / Pasang-Windows.bat), or from the
+ * unzipped package folder:
+ *   node cli/index.mjs
+ *   node cli/index.mjs --key "GM1...."
+ *   node cli/index.mjs --all --key "GM1...."
  */
 import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
@@ -143,7 +144,7 @@ async function main() {
   if (rl) rl.close();
 
   if (rawKey) {
-    const act = await activateKey(rawKey, { apiUrl: flags.api });
+    const act = await activateKey(rawKey);
     if (act.ok) {
       console.log(`\n  ✓ Lisensi aktif untuk: ${act.customer} (paket: ${act.plan}, berlaku: ${act.expiresAt})`);
     } else {

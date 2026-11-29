@@ -32,7 +32,24 @@ const DIST = join(ROOT, 'dist');
 const VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 
 const ALWAYS_SKIP = new Set(['node_modules', 'package-lock.json', '.DS_Store', 'Thumbs.db', '.git', '.env']);
-const DIRECT_ROOT_SKIP = new Set(['dist', 'tools', 'editions', 'gerak-videos']);
+// Not shipped to buyers: build tooling, tests, and files that only matter for GitHub-based
+// distribution (plugin marketplace manifests, the old public showcase images).
+const DIRECT_ROOT_SKIP = new Set([
+  'dist', 'tools', 'editions', 'gerak-videos', 'tests', 'assets', '.gitignore',
+  '.claude-plugin', '.codex-plugin', '.cursor-plugin', 'gemini-extension.json', 'plugin.json',
+]);
+
+// The direct edition is delivered as a zip with a License Key. These must never appear in it:
+// they would point buyers at install routes that need the (private) GitHub repository.
+const DIRECT_FORBIDDEN = [
+  [/npx\s+(github:|skills\s+add)/i, 'npx install instruction'],
+  [/github:bernandotorrez/i, 'GitHub install reference'],
+  [/github\.com\/bernandotorrez/i, 'link to the GitHub repository'],
+  [/plugin\s+(marketplace|install|add)/i, 'plugin marketplace instruction'],
+  [/^MIT License\s*$|Permission is hereby granted, free of charge/im, 'MIT licence text'],
+  [/GERAK_LICENSE_API_URL|--api\b/, 'licence server override'],
+];
+const DIRECT_TEXT_EXT = new Set(['.md', '.mjs', '.js', '.json', '.txt', '.command', '.bat']);
 
 // Licence-only files and markers that must never reach the marketplace edition.
 const AGENSI_EXCLUDED_FILES = ['scripts/license.mjs', 'scripts/activate.mjs'];
@@ -166,6 +183,22 @@ function syncToRepo(folder, repoDir) {
   console.log(`✓ synced build to ${relative(ROOT, target) || target}`);
 }
 
+function validateDirect(folder) {
+  const errors = [];
+  for (const file of walk(folder)) {
+    const rel = relative(folder, file).split(sep).join('/');
+    const base = basename(file);
+    if (!DIRECT_TEXT_EXT.has(extname(file)) && !['LICENSE', 'Pasang-Mac.command'].includes(base)) continue;
+    const text = readFileSync(file, 'utf8');
+    for (const [re, why] of DIRECT_FORBIDDEN) {
+      if (re.test(text)) errors.push(`${rel}: ${why} (${re})`);
+    }
+  }
+  const licence = readFileSync(join(folder, 'LICENSE'), 'utf8');
+  if (!/All rights reserved/i.test(licence)) errors.push('LICENSE is not the proprietary agreement');
+  if (errors.length) throw new Error(`Direct edition failed validation:\n  - ${errors.join('\n  - ')}`);
+}
+
 function packDirect(order) {
   const name = 'gerak-studio-motion';
   const stage = join(DIST, 'direct');
@@ -191,6 +224,7 @@ function packDirect(order) {
       `Gerak Studio Motion v${VERSION}\nLicensed to order ${safe} on ${new Date().toISOString().slice(0, 10)}.\nPersonal licence. Do not redistribute.\n`,
     );
   }
+  validateDirect(folder);
   zipFolder(stage, name, join(DIST, `${name}-direct-v${VERSION}${suffix}.zip`));
 }
 

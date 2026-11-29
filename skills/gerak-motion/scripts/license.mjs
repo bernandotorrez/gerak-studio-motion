@@ -1,13 +1,19 @@
 /**
  * Gerak Studio Motion — License & API Key Verification Module (license.mjs)
  *
- * Supports TWO production licensing modes seamlessly:
- *  1. Cryptographically Signed Offline Keys (`GM1.<payload>.<ed25519-sig>`):
+ * Supports TWO licensing modes:
+ *  1. Cryptographically Signed Keys (`GM1.<payload>.<ed25519-sig>`):
  *     Each customer receives a unique signed key minted with the owner's private Ed25519 key.
- *     Verified locally with the embedded public key (zero server latency, unforgeable).
- *  2. Remote Verification Server (`DEFAULT_LICENSE_API_URL` or `GERAK_LICENSE_API_URL`):
- *     For online seat limits, subscription status, revocation, or Mayar/LemonSqueezy/Cloudflare Workers.
- *     Sends POST { licenseKey, machineId, app: "gerak-motion" } and caches a 7-day machine-bound lease.
+ *     The signature is always verified locally with the embedded public key (unforgeable).
+ *     The license server is asked at activation and then again every 7 days (a "lease"), so a
+ *     revoked key stops working. If the server cannot be reached, a signed key keeps working
+ *     (fail-open), so offline or travelling customers are never locked out.
+ *  2. Server-verified keys (`gm_live_…`): verified by the license server (seat limits,
+ *     revocation). A 7-day machine-bound lease allows offline use; a key that cannot be
+ *     verified at all is rejected.
+ *
+ * The license server address is fixed in this file. It cannot be changed through environment
+ * variables, command-line flags or the saved license file.
  */
 import crypto from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,15 +21,37 @@ import { homedir, hostname, platform, arch } from 'node:os';
 import { dirname, join } from 'node:path';
 
 export const LICENSE_FILE = join(homedir(), '.gerak-motion', 'license.json');
-const LEASE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days offline grace for remote API keys
+const LEASE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // how long a successful server check stays valid
+const OFFLINE_GRACE_MS = 30 * 24 * 60 * 60 * 1000; // server-verified keys: max offline use since last check
+const REQUEST_TIMEOUT_MS = 8000;
 
-// Production Cloudflare Workers license verification endpoint (KV + seat limits + revocation)
+// Production Cloudflare Workers license verification endpoint (seat limits + revocation)
 export const DEFAULT_LICENSE_API_URL = 'https://gerak-license-api.mail-bernand.workers.dev/v1/license/verify';
 
 // Ed25519 Public Key (safe to ship publicly — only the owner's private key can mint valid GM1 keys)
 const PUBLIC_KEY_PEM = `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEA3EJ90gFi7H2hPer6Dpw48snLUYRYIZz+k1vVGsjIcsE=
 -----END PUBLIC KEY-----`;
+
+let apiUrl = DEFAULT_LICENSE_API_URL;
+let publicKeyPem = PUBLIC_KEY_PEM;
+
+/**
+ * Test seam for tests/license.test.mjs only. Nothing in the CLI, the environment or the saved
+ * license file reaches these setters.
+ */
+export const _testing = {
+  setApiUrl(url) {
+    apiUrl = url;
+  },
+  setPublicKey(pem) {
+    publicKeyPem = pem;
+  },
+  reset() {
+    apiUrl = DEFAULT_LICENSE_API_URL;
+    publicKeyPem = PUBLIC_KEY_PEM;
+  },
+};
 
 export function getMachineId() {
   return crypto
@@ -69,7 +97,7 @@ export function verifySignedKey(rawKey) {
   const [, payloadB64, sigB64] = parts;
   let okSig = false;
   try {
-    okSig = crypto.verify(null, Buffer.from(payloadB64, 'utf8'), PUBLIC_KEY_PEM, Buffer.from(sigB64, 'base64url'));
+    okSig = crypto.verify(null, Buffer.from(payloadB64, 'utf8'), publicKeyPem, Buffer.from(sigB64, 'base64url'));
   } catch {
     okSig = false;
   }
@@ -104,21 +132,43 @@ export function verifySignedKey(rawKey) {
   };
 }
 
-/** Verify a license/API key against a remote backend API (Cloudflare Worker / Mayar / LemonSqueezy). */
-async function verifyRemoteKey(rawKey, apiUrl) {
+/**
+ * Ask the license server about a key. `unreachable: true` means "no usable answer" (network
+ * error, timeout or a 5xx), as opposed to the server explicitly rejecting the key.
+ */
+async function verifyRemoteKey(rawKey) {
   const key = String(rawKey || '').trim();
-  const res = await fetch(apiUrl, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      authorization: `Bearer ${key}`,
-    },
-    body: JSON.stringify({
-      licenseKey: key,
-      machineId: getMachineId(),
-      app: 'gerak-motion',
-    }),
-  });
+  let res;
+  try {
+    res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        licenseKey: key,
+        machineId: getMachineId(),
+        app: 'gerak-motion',
+      }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    });
+  } catch {
+    return {
+      valid: false,
+      unreachable: true,
+      reason: 'LICENSE_SERVER_UNREACHABLE',
+      message: 'Tidak dapat menghubungi server lisensi. Periksa koneksi internetmu lalu coba lagi.',
+    };
+  }
+  if (res.status >= 500) {
+    return {
+      valid: false,
+      unreachable: true,
+      reason: 'LICENSE_SERVER_UNAVAILABLE',
+      message: 'Server lisensi sedang tidak tersedia. Coba lagi beberapa saat lagi.',
+    };
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.valid !== true) {
     return {
@@ -137,38 +187,39 @@ async function verifyRemoteKey(rawKey, apiUrl) {
   };
 }
 
+/** A saved server check for this exact key on this exact machine. */
+function savedCheckFor(saved, key) {
+  if (!saved || saved.licenseKey !== key || saved.machineId !== getMachineId()) return null;
+  return typeof saved.verifiedAt === 'number' ? saved : null;
+}
+
 /** Activate and persist a customer's unique License / API Key. */
-export async function activateKey(rawKey, options = {}) {
+export async function activateKey(rawKey) {
   const key = String(rawKey || '').trim();
   if (!key) {
     return { ok: false, reason: 'EMPTY_KEY', message: 'License / API key tidak boleh kosong.' };
   }
 
-  const apiUrl = options.apiUrl || process.env.GERAK_LICENSE_API_URL || DEFAULT_LICENSE_API_URL;
   let result;
-
   if (key.startsWith('GM1.')) {
     result = verifySignedKey(key);
-    // Optional: if a remote API URL is also configured, check revocation/seat limit online
-    if (result.valid && apiUrl) {
-      const remote = await verifyRemoteKey(key, apiUrl);
+    if (result.valid) {
+      const remote = await verifyRemoteKey(key);
       if (!remote.valid) return { ok: false, ...remote };
     }
-  } else if (apiUrl) {
-    result = await verifyRemoteKey(key, apiUrl);
   } else {
-    return {
-      ok: false,
-      reason: 'INVALID_KEY',
-      message: 'Format License Key tidak valid. Pastikan kamu menyalin seluruh License Key (diawali GM1. atau API key resmi dari pembelian).',
-    };
+    // Any non-GM1 key (for example gm_live_…) can only be vouched for by the server.
+    result = await verifyRemoteKey(key);
+    if (!result.valid && result.unreachable) return { ok: false, ...result };
   }
 
   if (!result.valid) {
     const msg =
       result.reason === 'EXPIRED'
         ? `License Key sudah kedaluwarsa pada ${result.expiredAt}. Silakan perpanjang lisensi kamu.`
-        : result.message || 'License Key tidak valid atau rusak. Periksa kembali key yang kamu salin.';
+        : result.reason === 'FORMAT_INVALID' || result.reason === 'SIGNATURE_INVALID' || result.reason === 'PAYLOAD_INVALID'
+          ? 'Format License Key tidak valid. Pastikan kamu menyalin seluruh License Key (diawali GM1. atau API key resmi dari pembelian).'
+          : result.message || 'License Key tidak valid atau rusak. Periksa kembali key yang kamu salin.';
     return { ok: false, reason: result.reason, message: msg };
   }
 
@@ -180,7 +231,6 @@ export async function activateKey(rawKey, options = {}) {
     customer: result.customer,
     plan: result.plan,
     expiresAt: result.expiresAt,
-    apiUrl: apiUrl || undefined,
     verifiedAt: Date.now(),
   };
   saveLicense(record);
@@ -200,7 +250,7 @@ export async function activateKey(rawKey, options = {}) {
 export async function getLicenseStatus() {
   const envKey = process.env.GERAK_LICENSE_KEY || process.env.GERAK_API_KEY || '';
   const saved = loadSavedLicense();
-  const key = envKey || saved?.licenseKey || '';
+  const key = String(envKey || saved?.licenseKey || '').trim();
 
   if (!key) {
     return {
@@ -211,7 +261,10 @@ export async function getLicenseStatus() {
     };
   }
 
-  // Signed offline key: always re-verify signature & expiry locally (instant, zero network!)
+  const check = savedCheckFor(saved, key);
+  const leaseFresh = Boolean(check && Date.now() - check.verifiedAt < LEASE_TTL_MS);
+
+  // Signed key: signature and expiry are always checked locally; the server adds revocation.
   if (key.startsWith('GM1.')) {
     const v = verifySignedKey(key);
     if (!v.valid) {
@@ -221,60 +274,73 @@ export async function getLicenseStatus() {
         message: v.reason === 'EXPIRED' ? `License Key sudah kedaluwarsa (${v.expiredAt}).` : 'License Key tersimpan tidak valid.',
       };
     }
-    return {
-      active: true,
-      mode: v.mode,
-      customer: v.customer,
-      plan: v.plan,
-      expiresAt: v.expiresAt,
-      keyMasked: maskKey(key),
-    };
-  }
+    const base = { active: true, customer: v.customer, plan: v.plan, expiresAt: v.expiresAt, keyMasked: maskKey(key) };
+    if (leaseFresh) return { ...base, mode: 'signed-offline' };
 
-  // Remote API key: honor 7-day machine-bound lease, then refresh online
-  const apiUrl = process.env.GERAK_LICENSE_API_URL || saved?.apiUrl || DEFAULT_LICENSE_API_URL;
-  const sameMachine = saved?.machineId === getMachineId();
-  const leaseFresh = saved?.verifiedAt && Date.now() - saved.verifiedAt < LEASE_TTL_MS;
-  if (!envKey && sameMachine && leaseFresh) {
-    return {
-      active: true,
-      mode: 'remote-api-cached',
-      customer: saved.customer,
-      plan: saved.plan,
-      expiresAt: saved.expiresAt,
-      keyMasked: maskKey(key),
-    };
-  }
-  if (apiUrl) {
-    const remote = await verifyRemoteKey(key, apiUrl);
+    const remote = await verifyRemoteKey(key);
     if (remote.valid) {
       saveLicense({
         licenseKey: key,
         machineId: getMachineId(),
-        mode: 'remote-api',
-        keyId: remote.keyId,
-        customer: remote.customer,
-        plan: remote.plan,
-        expiresAt: remote.expiresAt,
-        apiUrl,
+        mode: 'signed-online',
+        keyId: v.keyId,
+        customer: v.customer,
+        plan: v.plan,
+        expiresAt: v.expiresAt,
         verifiedAt: Date.now(),
       });
-      return {
-        active: true,
-        mode: 'remote-api',
-        customer: remote.customer,
-        plan: remote.plan,
-        expiresAt: remote.expiresAt,
-        keyMasked: maskKey(key),
-      };
+      return { ...base, mode: 'signed-online' };
     }
+    if (remote.unreachable) return { ...base, mode: 'signed-offline-grace' };
     return { active: false, reason: remote.reason, message: remote.message };
   }
 
+  // Server-verified key: only the server can vouch for it.
+  if (leaseFresh) {
+    return {
+      active: true,
+      mode: 'remote-api-cached',
+      customer: check.customer,
+      plan: check.plan,
+      expiresAt: check.expiresAt,
+      keyMasked: maskKey(key),
+    };
+  }
+  const remote = await verifyRemoteKey(key);
+  if (remote.valid) {
+    saveLicense({
+      licenseKey: key,
+      machineId: getMachineId(),
+      mode: 'remote-api',
+      keyId: remote.keyId,
+      customer: remote.customer,
+      plan: remote.plan,
+      expiresAt: remote.expiresAt,
+      verifiedAt: Date.now(),
+    });
+    return {
+      active: true,
+      mode: 'remote-api',
+      customer: remote.customer,
+      plan: remote.plan,
+      expiresAt: remote.expiresAt,
+      keyMasked: maskKey(key),
+    };
+  }
+  if (remote.unreachable && check && Date.now() - check.verifiedAt < OFFLINE_GRACE_MS) {
+    return {
+      active: true,
+      mode: 'remote-api-offline-grace',
+      customer: check.customer,
+      plan: check.plan,
+      expiresAt: check.expiresAt,
+      keyMasked: maskKey(key),
+    };
+  }
   return {
     active: false,
-    reason: 'UNVERIFIED_KEY',
-    message: 'License Key tidak dapat diverifikasi. Aktifkan ulang dengan License Key resmi kamu.',
+    reason: remote.reason || 'UNVERIFIED_KEY',
+    message: remote.message || 'License Key tidak dapat diverifikasi. Aktifkan ulang dengan License Key resmi kamu.',
   };
 }
 

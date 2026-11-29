@@ -1,7 +1,6 @@
 /**
  * Auto-bootstrapper for gerak-motion runtime dependencies (msedge-tts + playwright-core).
- * Makes `npx skills add`, Claude `/plugin install`, and Antigravity `agy plugin install`
- * work automatically on first run even when the installer only copied files without running npm install.
+ * Makes the skill work on first run even when the installer only copied files without running npm install.
  */
 import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

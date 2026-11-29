@@ -1,21 +1,68 @@
-MIT License
+Gerak Studio — Software License Agreement
+Copyright (c) 2026 bernandotorrez. All rights reserved.
 
-Copyright (c) 2026 bernandotorrez
+RINGKASAN (Bahasa Indonesia)
+Kamu membeli hak PAKAI, bukan hak milik atas kodenya. Boleh dipakai untuk membuat
+video sendiri (pribadi maupun bisnismu). Video yang kamu hasilkan sepenuhnya milikmu.
+Dilarang membagikan, menjual ulang, atau mengunggah ulang kode, file paket, dan License
+Key ke orang lain. Teks lengkap yang berlaku adalah versi bahasa Inggris di bawah.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. LICENSE GRANT
+   Subject to payment of the purchase price and to these terms, the licensor grants you a
+   personal, non-exclusive, non-transferable, non-sublicensable license to install and use
+   Gerak Studio (the "Software") on computers you own or control, to create videos and
+   other media for your own personal or business purposes.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. YOUR OUTPUT
+   Videos, audio and other files you create with the Software ("Output") belong to you.
+   No license fee or attribution is required for Output. You are responsible for the
+   content of your Output and for having the right to use any material you put into it.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. RESTRICTIONS
+   You may not, and may not allow anyone else to:
+   a. copy, publish, sell, rent, lease, lend, sublicense or otherwise distribute the
+      Software, its source code, the download package, or your License Key to any other
+      person or to any public repository, marketplace or file-sharing service;
+   b. remove, disable or circumvent the license verification, or tamper with the license
+      server address or license files;
+   c. use the Software to build or offer a competing product or service;
+   d. remove copyright, license or order notices (including LICENSE-NOTICE.txt).
+   Your License Key and download are tied to your order. Keys or files found shared outside
+   your own devices may be revoked without refund.
+
+4. UPDATES AND SUPPORT
+   Updates released within 12 months of your purchase date are included at no charge.
+   After that, the version you hold remains usable under this license. Support is provided
+   on a reasonable-effort basis through the channel where you purchased.
+
+5. REFUND
+   If the Software does not suit you, you may request a full refund within 7 days of
+   purchase through the channel where you purchased. Refunded licenses are revoked.
+
+6. THIRD-PARTY SERVICES AND COMPONENTS
+   The Software runs on your computer together with an AI agent of your choice (for example
+   Claude Code, Google Antigravity or Gemini CLI), FFmpeg and a Chromium-based browser, and
+   it may contact online services you configure (text-to-speech providers, the license
+   server). Those products and services are governed by their own terms and charges, which
+   are not included in the price of the Software. The Software installs these open-source
+   packages, each under its own license: msedge-tts (MIT) and playwright-core (Apache-2.0).
+
+7. TERMINATION
+   This license ends automatically if you breach these terms. On termination you must stop
+   using the Software and delete all copies.
+
+8. NO WARRANTY; LIMITATION OF LIABILITY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+   INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. AI
+   output can be inaccurate; review your videos before publishing. TO THE MAXIMUM EXTENT
+   PERMITTED BY LAW, THE LICENSOR'S TOTAL LIABILITY IS LIMITED TO THE PRICE YOU PAID FOR
+   THE SOFTWARE, AND THE LICENSOR IS NOT LIABLE FOR INDIRECT OR CONSEQUENTIAL DAMAGES.
+
+9. GENERAL
+   This agreement is the entire agreement about the Software and is governed by the laws
+   of the Republic of Indonesia. If a provision is unenforceable, the rest remains in
+   effect.
+
+Earlier versions of this project that were published under the MIT License remain
+available under that license to those who already received them; this agreement applies
+to this version and all later versions.

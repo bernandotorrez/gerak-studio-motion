@@ -1,7 +1,9 @@
 {
   "name": "gerak-studio-motion",
   "version": "1.0.0",
-  "description": "Universal AI agent skill & interactive installer to generate studio-grade animated motion videos (MP4) with free built-in Neural Voiceover, Gemini TTS, or ElevenLabs.",
+  "description": "Gerak Studio: skill AI untuk Claude Code, Antigravity & Gemini CLI yang membuat video animasi MP4 dari satu kalimat (suara narator gratis, subtitle, musik).",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "bin": {
     "gerak-studio-motion": "./cli/index.mjs"
@@ -10,7 +12,8 @@
     "pack": "node tools/pack.mjs all",
     "pack:agensi": "node tools/pack.mjs agensi",
     "pack:direct": "node tools/pack.mjs direct",
-    "sync:agensi": "node tools/pack.mjs agensi --to ../gerak-studio-motion-agensi"
+    "sync:agensi": "node tools/pack.mjs agensi --to ../gerak-studio-motion-agensi",
+    "test": "node --test"
   },
   "files": [
     "cli/",
@@ -22,14 +25,8 @@
     "README.md",
     "LICENSE"
   ],
-  "license": "MIT",
   "author": "bernandotorrez",
-  "homepage": "https://github.com/bernandotorrez/gerak-studio-motion",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/bernandotorrez/gerak-studio-motion.git"
-  },
-  "bugs": "https://github.com/bernandotorrez/gerak-studio-motion/issues",
+  "homepage": "https://gerakstudio.web.id",
   "keywords": [
     "ai-agents",
     "claude-code",

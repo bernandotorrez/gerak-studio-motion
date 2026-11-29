@@ -4,7 +4,7 @@
  *
  * Usage:
  *   node activate.mjs --key "GM1...."
- *   node activate.mjs --key "gm_live_..." --api "https://api.domainkamu.com/v1/license/verify"
+ *   node activate.mjs --key "gm_live_..."
  *   node activate.mjs --status
  *   node activate.mjs --deactivate
  */
@@ -36,7 +36,7 @@ async function main() {
   }
 
   if (args.key) {
-    const res = await activateKey(args.key, { apiUrl: args.api });
+    const res = await activateKey(args.key);
     console.log(JSON.stringify(res, null, 2));
     if (!res.ok) process.exit(1);
     return;
