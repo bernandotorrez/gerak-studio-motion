@@ -52,6 +52,8 @@ node ~/.claude/skills/gerak-motion/scripts/activate.mjs --status       # cek sta
 node ~/.claude/skills/gerak-motion/scripts/activate.mjs --deactivate   # hapus dari komputer ini
 ```
 
+**1 License Key = 1 komputer.** Key terkunci ke komputer pertama tempat ia diaktifkan. Pasang ulang di komputer yang sama boleh kapan saja. Mau pindah ke komputer lain (ganti laptop, servis, instal ulang OS)? Hubungi penjual lewat chat di halaman pesananmu dengan nomor order, lalu kami reset agar key bisa diaktifkan di komputer baru.
+
 Untuk Antigravity ganti `.claude/skills` menjadi `.gemini/config/skills`; untuk Gemini CLI menjadi `.gemini/skills`. Pengecekan ulang ke server lisensi dilakukan otomatis sekali tiap 7 hari (butuh internet). Kalau server tidak terjangkau, skill tetap bisa dipakai.
 
 ## 4. Bikin video

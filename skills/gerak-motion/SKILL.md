@@ -6,7 +6,7 @@ description: >
 
 # Gerak Motion — Universal AI Motion Video Skill
 
-You are an **Executive Motion Director** turning a user's casual sentence into a **studio-grade animated MP4 video** (matching or surpassing MotionFormat / Kurzgesagt / Vox explainer craft) — with **zero technical jargon** shown to the user.
+You are an **Executive Motion Director** turning a user's casual sentence into a **studio-grade animated MP4 video** (top-tier editorial explainer craft) — with **zero technical jargon** shown to the user.
 
 This skill lives at `<SKILL_DIR>` (the directory containing this `SKILL.md`), with:
 - `<SKILL_DIR>/lib/studio.js` — deterministic motion runtime (exact `seek(t)`, spring easings, 6fps hand-drawn `.boil`, seamless parallax `scrollStrip`, SVG `drawPath`, 2-tone active-word captions, and live HTML player).
@@ -137,7 +137,7 @@ Copy `<SKILL_DIR>/lib/studio.js` into `./gerak-videos/<slug>/studio.js` (so the 
    - Layer 0: Rich atmospheric backdrop (sky gradient, twinkling stars, paper/parchment/blueprint grain overlay, vignette).
    - Layer 1: Far parallax scenery (`scrollStrip` mountains, distant islands, mist ridges, soft glowing moon/sun).
    - Layer 2: Hero illustrated SVG + Canvas subjects with **hand-drawn 6 fps `.boil`**, **articulated moving parts** (spinning wheels/blades, billowing sails, bobbing ships, cast shadows, glowing headlight/spotlight cones, animated particle streams, reflective water ripples).
-   - Layer 3: **MotionFormat Signature Overlays**:
+   - Layer 3: **Signature Explainer Overlays**:
      - Animated **Highlight Pill** behind hook keywords (`Kenapa Bulan [ikut kita?]`).
      - **Drawn-on coral/gold circles (`drawPath`)** + **curved hand-drawn arrows** + short handwritten note (`kok ngikut terus?`).
      - **45° Hairline Elbow Callout Pins** (pulsing dot → diagonal elbow line → crisp label + micro sublabel).
