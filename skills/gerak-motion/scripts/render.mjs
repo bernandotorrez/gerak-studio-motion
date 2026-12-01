@@ -13,8 +13,8 @@
  *   node render.mjs --html ./scene.html --out ./output.mp4 --timings ./audio/timings.json --mood cinematic
  */
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ensureRuntimeDeps } from './bootstrap.mjs';
 import { requireValidLicense } from './gate.mjs';
@@ -351,9 +351,10 @@ async function main() {
       ff.on('close', (code) => (code === 0 ? res() : rej(new Error(`ffmpeg exited ${code}: ${ffErr.slice(-500)}`))));
     });
 
-    // Clean up temporary audio mix files
-    for (const suffix of ['', '.bgm.wav', '.sfx0.wav', '.sfx1.wav', '.sfx2.wav', '.sfx3.wav', '.sfx4.wav', '.sfx5.wav', '.sfx6.wav']) {
-      rmSync(`${audioM4a}${suffix}`, { force: true });
+    // Temporary audio files share the mix file's name as a prefix (one .sfxN.wav per scene change).
+    const tmpPrefix = basename(audioM4a);
+    for (const name of readdirSync(dirname(outMp4))) {
+      if (name.startsWith(tmpPrefix)) rmSync(join(dirname(outMp4), name), { force: true });
     }
 
     const bytes = statSync(outMp4).size;

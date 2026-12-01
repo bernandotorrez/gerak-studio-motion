@@ -15,6 +15,7 @@
  * The license server address is fixed in this file. It cannot be changed through environment
  * variables, command-line flags or the saved license file.
  */
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, hostname, platform, arch } from 'node:os';
@@ -53,12 +54,37 @@ export const _testing = {
   },
 };
 
+/**
+ * The OS install ID. The hostname is not used when this is available: macOS renames the host
+ * per network, and each new name would use up one of the buyer's device seats.
+ */
+function readOsMachineId() {
+  try {
+    if (platform() === 'darwin') {
+      const out = execFileSync('ioreg', ['-rd1', '-c', 'IOPlatformExpertDevice'], { encoding: 'utf8', timeout: 3000 });
+      return /"IOPlatformUUID"\s*=\s*"([^"]+)"/.exec(out)?.[1] || '';
+    }
+    if (platform() === 'win32') {
+      const out = execFileSync('reg', ['query', 'HKLM\\SOFTWARE\\Microsoft\\Cryptography', '/v', 'MachineGuid'], { encoding: 'utf8', timeout: 3000 });
+      return /MachineGuid\s+REG_SZ\s+(\S+)/.exec(out)?.[1] || '';
+    }
+    for (const p of ['/etc/machine-id', '/var/lib/dbus/machine-id']) {
+      if (existsSync(p)) return readFileSync(p, 'utf8').trim();
+    }
+  } catch {
+    // fall back to the hostname below
+  }
+  return '';
+}
+
+let machineIdCache;
 export function getMachineId() {
-  return crypto
+  machineIdCache ??= crypto
     .createHash('sha256')
-    .update(`${hostname()}|${platform()}|${arch()}|${homedir()}`)
+    .update(`${readOsMachineId() || hostname()}|${platform()}|${arch()}|${homedir()}`)
     .digest('hex')
     .slice(0, 24);
+  return machineIdCache;
 }
 
 export function maskKey(key) {

@@ -188,14 +188,21 @@
    * Main bootstrapper called by each generated video HTML:
    *   GerakStudio.init({ duration, fps, width, height, timings, boilScale, onFrame })
    */
-  // Caption rows are usually flex containers, which drop the literal spaces between word spans.
-  // A small per-word margin keeps words apart even when a page sets a tiny (or no) gap and the
-  // active word is scaled up. Prepended to <head> so the page's own CSS can still override it.
+  // Prepended to <head> so the page's own CSS overrides any of it.
+  // Caption rows are usually flex containers, which drop the literal spaces between word spans,
+  // so each word keeps a small margin. The rest is a readable lower-third fallback for pages that
+  // forget to style #gerak-captions, which otherwise render as tiny black text in the top-left.
   function ensureBaseStyles() {
     if (document.getElementById('gerak-base-styles')) return;
     const style = document.createElement('style');
     style.id = 'gerak-base-styles';
-    style.textContent = '#gerak-captions .cap-word{margin-inline:0.12em}';
+    style.textContent = [
+      '#gerak-captions{position:absolute;left:6%;right:6%;bottom:12%;z-index:50;pointer-events:none;',
+      'text-align:center;font-size:5.4vmin;font-weight:800;line-height:1.15;color:#fff;',
+      'text-shadow:0 0.06em 0.18em rgba(0,0,0,.65),0 0 0.04em rgba(0,0,0,.9)}',
+      '#gerak-captions .cap-word{margin-inline:0.12em;display:inline-block}',
+      '#gerak-captions .cap-word.is-active{color:#ffd23f}',
+    ].join('');
     document.head.prepend(style);
   }
 

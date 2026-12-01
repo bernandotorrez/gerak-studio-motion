@@ -73,10 +73,11 @@ function wrapPcmAsWav(pcm, sampleRate = 24000, channels = 1, bitsPerSample = 16)
 async function synthGemini({ text, voiceName, apiKey, speed, modelId }) {
   const model = modelId || 'gemini-2.5-flash-preview-tts';
   const paceHint = speed >= 1.12 ? 'Speak slightly faster and energetic: ' : speed <= 0.88 ? 'Speak slightly slower and calm: ' : '';
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  // Key goes in a header, not the URL, so it never lands in proxy or error logs.
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const res = await fetch(url, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
     body: JSON.stringify({
       contents: [{ parts: [{ text: `${paceHint}${text}` }] }],
       generationConfig: {
