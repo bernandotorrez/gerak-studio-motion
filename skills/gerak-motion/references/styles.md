@@ -112,13 +112,14 @@ Every video MUST choose **exactly ONE preset** below and lock its fonts across A
 - **Font Roles (STRICT)**:
   - Headlines, Stage Titles & 2-Tone Captions: `'Space Grotesk', sans-serif` (700)
   - Telemetry HUD (`×16 ZOOM`), Isometric Node Labels & 45° Callouts: `'JetBrains Mono', monospace` (500/700)
-- **3-Face Directional Lighting Palette**:
-  - Stage base: Deep architectural navy `#0B1524` → `#13263E` with isometric blueprint floor grid (`GerakStudio.iso.drawGrid`)
-  - Neutral structure blocks: Top `#E2E8F0` · Left `#94A3B8` · Right `#475569`
-  - Hero accent blocks (Cyan): Top `#67E8F9` · Left `#22D3EE` · Right `#0E7490`
-  - Energy / alert blocks (Amber): Top `#FDE68A` · Left `#F59E0B` · Right `#B45309`
-  - Growth / active blocks (Emerald): Top `#86EFAC` · Left `#22C55E` · Right `#15803D`
-- **Built-In Engine (`GerakStudio.iso`)**:
-  - Always use `GerakStudio.iso.drawGrid`, `iso.drawBox`, `iso.drawCylinder`, `iso.drawFlow`, and `iso.sortPainter` in `studio.js`!
-  - Signature choreography: staggered spring drop-in tiles/towers (`z: 180 → 0`), exploded roof/cutaway lift (`z: 0 → +130`), glowing animated 3D data/energy packets traveling along isometric rails (`iso.drawFlow`), subtle breathing camera zoom, and 45° elbow callouts!
+- **Lighting & Materials (one light rig for the whole video)**:
+  - Stage base: deep architectural navy `#0B1524` → `#13263E`; floor grid only on the ground (`iso.drawGrid({ cam, fade: true })`), never in space or sky scenes.
+  - Call `iso.setLight(...)` once; never hand-pick top/left/right face colours. Surfaces come from real material presets (`iso.mat('paintWhite' | 'steel' | 'aluminium' | 'engineBell' | 'concrete' | 'glass' | 'solarCell' | 'hot' | 'xray' ...)`).
+  - Accent colours (cyan `#67E8F9`, amber `#FDE68A`, emerald `#86EFAC`) are for flows, arrows, callouts and HUD, not for repainting real objects in fantasy colours.
+- **Built-In Engine (`GerakStudio.iso`) — read `references/iso-realism.md` first**:
+  - Write an anatomy sheet (real dimensions, parts, signature details) and model the hero with `iso.mesh()`: `lathe` + `iso.profile.ogive/dome/bell/cone` for round objects, `box`, `tube`, `fins`/`plate`, `truss` for lattice structures, `arrow` for forces. Never a plain stacked cylinder or solid block as a stand-in.
+  - Ground it: `mesh.shadow` (cast shadow) + `iso.drawContactShadow`, `iso.drawGlow` under anything that emits light.
+  - Effects: `iso.drawPlume` (kerolox / hydrolox / solid / methalox, sea-level → vacuum), `iso.drawSmoke` (billowing clouds), `drawFlow({ cam, dashed: false })` along real pipes.
+  - Camera: `iso.camera` / `iso.cameraPath` that pushes in and follows the hero; `shake` only on ignition/impact. Callout dots anchored with `cam.project(...)` every frame.
+  - Signature choreography: real-physics motion (`motion.accel`, `motion.settle`, `motion.roll`), wedge cutaways (`lathe({ sweep })`) and x-ray shells (`iso.mat('xray')`) to show insides, turntable spins (`xform({ spin })`), stage separations with tumble, 3D force arrows.
 - **Audio Mood**: `--mood tech`

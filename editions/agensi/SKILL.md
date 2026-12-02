@@ -86,7 +86,7 @@ Ask **one question at a time**, so it feels like a quick guided studio wizard.
 *(After the last question, or right after "Go", print a one-line summary of the chosen setup and IMMEDIATELY begin production Step 1.)*
 
 ### Honor every answer strictly
-- **Style** → maps to `kawaii-story` (1), `isometric-3d` (2), `blueprint-3d` (3), `editorial-history` (4), `paper-cutout` (5) or `infographic` (6) in `references/styles.md`. For `isometric-3d`, ALWAYS use `GerakStudio.iso` (`drawGrid`, `drawBox`, `drawCylinder`, `drawFlow`, `sortPainter`) from `studio.js`.
+- **Style** → maps to `kawaii-story` (1), `isometric-3d` (2), `blueprint-3d` (3), `editorial-history` (4), `paper-cutout` (5) or `infographic` (6) in `references/styles.md`. For `isometric-3d` (and 3D objects in `blueprint-3d`), ALWAYS read `references/iso-realism.md` and build real-looking objects with `GerakStudio.iso.mesh()` (lathe/box/tube/fins/truss/arrow + `iso.profile.*`), one light rig, cast shadows, `iso.drawPlume`/`iso.drawSmoke`, and a camera that follows the hero.
 - **Format** → `9:16` (`1080×1920`), `16:9` (`1920×1080`) or `1:1` (`1080×1080`).
 - **Duration (strict word-budget calibration)**:
   With TTS, the real video length is set by the spoken narration: **about 2.4–2.6 words/s in English** and **about 2.0–2.2 words/s in Indonesian**, including pauses and `0.35 s` scene transitions. For other languages, start from the English budget and rely on the `withinTarget` check below. Never let a script balloon past the user's target.
@@ -106,7 +106,7 @@ Ask **one question at a time**, so it feels like a quick guided studio wizard.
 
 ## The 5-Step Studio Production Pipeline (never skip Step 4)
 
-Before writing scenes, read `<SKILL_DIR>/references/styles.md` and `<SKILL_DIR>/references/animation-craft.md` if you have not loaded them in this session.
+Before writing scenes, read `<SKILL_DIR>/references/styles.md` and `<SKILL_DIR>/references/animation-craft.md` if you have not loaded them in this session. For any 3D/isometric scene, also read `<SKILL_DIR>/references/iso-realism.md`.
 
 ### Step 1 — Plan and write the voiceover script (`script.json`)
 Create a clean workspace folder inside the user's current working directory (for example `./gerak-videos/<slug>/`).
@@ -157,6 +157,7 @@ node <SKILL_DIR>/scripts/render.mjs --html ./gerak-videos/<slug>/index.html --qa
 - [ ] **No clipping or overlap** (no text touching the edges, no caption colliding with the main subject)?
 - [ ] **Full-canvas richness** (every scene fills the frame with depth, lighting and illustration, not an empty void)?
 - [ ] **High contrast** (text and captions easy to read at phone size)?
+- [ ] **3D scenes only: real objects**: recognisable without labels, proportions match the anatomy sheet, nothing floating without a shadow, motion obeys physics, callout dots sit on their parts (full list in `references/iso-realism.md` §8)?
 
 If ANY frame scores below 9/10, fix `index.html` and re-run `--qa` until every scene is crisp.
 
