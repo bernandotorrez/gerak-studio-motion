@@ -66,6 +66,12 @@ Paint patterns follow the real object: `paint(phi, z, ring, seg) → material` l
 
 Transforms: `iso.xform({ x, y, z, s, spin, tilt, tiltDir, pivot })` maps local metres to world units. `spin` = turntable, `tilt` + `tiltDir` = lean (gravity turn, tumbling stage, horizontal craft). Every part of one object shares the same `xf`, so the object moves as one rigid body. `xf.axis` gives its current up-axis (use it for exhaust direction).
 
+> **Common API Pitfalls**:
+> - `m.box()` defaults to min corner `(x, y, z)` (`x..x+w, y..y+d`); pass `center: true` to center `(x, y)` on the origin so boxes align seamlessly with `lathe`/`fins`!
+> - `iso.xform({ pivot })` expects a **scalar local-z number in metres** (e.g. `pivot: 21`), never an `[x, y, z]` array.
+> - `m.lathe(profile, { paint })` evaluates `paint` per profile ring — add intermediate `z` points (e.g. `[[0, 5], [8, 5], [20, 5], [22, 5], [42, 5]]`) for crisp horizontal bands or quadrants.
+> - `starfield` and `speedLines` live on both `GerakStudio` and `GerakStudio.iso` (`iso.starfield`, `iso.speedLines`).
+
 ---
 
 ## 3. Materials and one light rig

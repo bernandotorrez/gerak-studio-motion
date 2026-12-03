@@ -47,13 +47,35 @@ Ask **one question at a time**, so it feels like a quick guided studio wizard.
 
 ### Exact wizard sequence (translate the labels into the user's language)
 
-1. **Step 1 — Visual style**:
-   - `2D Explainer (Recommended: living illustrations, hand-drawn wobble, arrows and notes)`
-   - `Isometric 3D (isometric 3D world, buildings or machines assembling, glowing energy flows)`
-   - `3D Technical Blueprint (technical cutaways, HUD zooms, flow particles)`
-   - `Painted Documentary & History (classic maps and illustrations, warm cinematic look)`
-   - `Paper Cut-out Cartoon (paper texture, spotlights, playful shadows)`
-   - `Modern Infographic & Data (animated charts, big numbers, sharp comparisons)`
+1. **Step 1 — Visual style** (17 styles, asked in two clicks because each question allows at most 4 options):
+   - **Step 1A — Style family**:
+     - `Illustration & Data (Recommended: 2D Explainer, Flat Cartoon, Line Art, Infographic)`
+     - `3D & Technical (Isometric 3D, Soft 3D, Technical Blueprint, 90s Low Poly)`
+     - `Cartoon & Craft (Cute Cartoon, Paper Cut-out, Knitted Wool, Vintage Comic)`
+     - `Retro & Artistic (Halftone Print, Ink Silhouette, Painted Documentary, Pixel Art 8/16-bit)`
+   - **Step 1B — Style** (show ONLY the 4 styles of the chosen family):
+     - *Illustration & Data*:
+       - `2D Explainer (Recommended: living illustrations, hand-drawn wobble, arrows and notes)`
+       - `Flat Cartoon (modern vector without outlines, long shadows, geometric characters, snappy motion)`
+       - `Line Art (self-drawing ink sketch, hatching, one accent colour on warm paper)`
+       - `Modern Infographic & Data (animated charts, big numbers, sharp comparisons)`
+     - *3D & Technical*:
+       - `Isometric 3D (isometric 3D world, realistic machines and buildings, glowing energy flows)`
+       - `Soft 3D (clay / toy render, squishy rounded shapes, pastel studio light, soft shadows)`
+       - `3D Technical Blueprint (technical cutaways, HUD zooms, flow particles)`
+       - `90s Low Poly (faceted 3D diorama, fog, late-90s game nostalgia)`
+     - *Cartoon & Craft*:
+       - `Cute Cartoon & Expressive Characters (chibi mascot with lip-sync, blinking eyes, comic bubbles)`
+       - `Paper Cut-out Cartoon (paper texture, spotlights, playful shadows)`
+       - `Knitted Wool & Felt Stop-Motion (amigurumi yarn characters, fuzzy felt, button eyes)`
+       - `Vintage Comic (1960s comic panels, Ben-Day dots, "BOOM!" bursts, narration boxes)`
+     - *Retro & Artistic*:
+       - `Halftone Print (retro poster, CMYK print dots, cream paper, bold poster type)`
+       - `Ink Silhouette (ink silhouettes against a sunset sky, parallax ridges, poetic and cinematic)`
+       - `Painted Documentary & History (classic maps and illustrations, warm cinematic look)`
+       - `Retro Pixel Art (8-bit or 16-bit)` → then **Step 1C**: `8-bit Sprite (classic arcade, 16 colours, crisp blocky sprites)` or `16-bit Pixel (retro console, gradient skies, parallax and scanlines)`
+   - **Direct pick**: if the user already named a style (for example *"8-bit pixel style"*, *"low poly"*, *"old comic book"*), skip Step 1A/1B.
+   - **Plain-text agents**: print all 17 styles at once in 4 groups numbered 1–17 (same order as `references/styles.md`) and ask for one number.
    - *(Tip in plain chat: type **"Go"** at any time to use every recommendation.)*
 2. **Step 2 — Format**:
    - `Vertical 9:16 (Recommended: TikTok, Reels, Shorts)`
@@ -86,7 +108,23 @@ Ask **one question at a time**, so it feels like a quick guided studio wizard.
 *(After the last question, or right after "Go", print a one-line summary of the chosen setup and IMMEDIATELY begin production Step 1.)*
 
 ### Honor every answer strictly
-- **Style** → maps to `kawaii-story` (1), `isometric-3d` (2), `blueprint-3d` (3), `editorial-history` (4), `paper-cutout` (5) or `infographic` (6) in `references/styles.md`. For `isometric-3d` (and 3D objects in `blueprint-3d`), ALWAYS read `references/iso-realism.md` and build real-looking objects with `GerakStudio.iso.mesh()` (lathe/box/tube/fins/truss/arrow + `iso.profile.*`), one light rig, cast shadows, `iso.drawPlume`/`iso.drawSmoke`, and a camera that follows the hero.
+- **Style** → maps to one of the 17 presets in `references/styles.md`. ALWAYS read the chosen style's dedicated Craft Playbook before writing scenes:
+  - `kawaii-story` (2D Explainer) → `references/2d-explainer-craft.md`
+  - `flat-cartoon` → `references/flat-cartoon-craft.md`
+  - `line-art` → `references/line-art-craft.md`
+  - `infographic` → `references/infographic-craft.md`
+  - `isometric-3d` → `references/iso-realism.md`
+  - `soft-3d` → `references/soft-3d-craft.md`
+  - `blueprint-3d` → `references/blueprint-craft.md` (+ `references/iso-realism.md` for 3D cutaway parts)
+  - `lowpoly-90s` → `references/lowpoly-90s-craft.md` (+ `references/iso-realism.md` for the mesh engine)
+  - `cute-cartoon` → `references/cute-cartoon-craft.md`
+  - `paper-cutout` → `references/paper-cutout-craft.md`
+  - `knitted-wool` → `references/knitted-wool-craft.md`
+  - `vintage-comic` → `references/vintage-comic-craft.md`
+  - `halftone-print` → `references/halftone-print-craft.md`
+  - `ink-silhouette` → `references/ink-silhouette-craft.md`
+  - `editorial-history` → `references/editorial-history-craft.md`
+  - `pixel-8bit` (8-bit Sprite) and `pixel-16bit` (16-bit Pixel) → `references/pixel-art-craft.md`
 - **Format** → `9:16` (`1080×1920`), `16:9` (`1920×1080`) or `1:1` (`1080×1080`).
 - **Duration (strict word-budget calibration)**:
   With TTS, the real video length is set by the spoken narration: **about 2.4–2.6 words/s in English** and **about 2.0–2.2 words/s in Indonesian**, including pauses and `0.35 s` scene transitions. For other languages, start from the English budget and rely on the `withinTarget` check below. Never let a script balloon past the user's target.
@@ -106,11 +144,23 @@ Ask **one question at a time**, so it feels like a quick guided studio wizard.
 
 ## The 5-Step Studio Production Pipeline (never skip Step 4)
 
-Before writing scenes, read `<SKILL_DIR>/references/styles.md` and `<SKILL_DIR>/references/animation-craft.md` if you have not loaded them in this session. For any 3D/isometric scene, also read `<SKILL_DIR>/references/iso-realism.md`.
+Before writing scenes, read `<SKILL_DIR>/references/styles.md`, `<SKILL_DIR>/references/animation-craft.md` AND the **dedicated Craft Playbook** for your chosen style (for example `2d-explainer-craft.md`, `iso-realism.md`, `pixel-art-craft.md` or `vintage-comic-craft.md`; the full map is in Step 0).
 
 ### Step 1 — Plan and write the voiceover script (`script.json`)
 Create a clean workspace folder inside the user's current working directory (for example `./gerak-videos/<slug>/`).
-Write `script.json` with 4–6 punchy scenes (18–35 s in total for Shorts/Reels, 30–60 s for YouTube):
+Write `script.json` using this exact schema (**use `"narration"`**, not `"text"`):
+```json
+{
+  "title": "Video Title",
+  "language": "en",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "speed": 1.0,
+  "targetDurationSec": 30,
+  "scenes": [
+    { "id": "hook", "narration": "Short engaging opening line..." }
+  ]
+}
+```
 - Every sentence MUST sound natural when spoken aloud (short conversational rhythm, 10–18 words per scene).
 - Set `"language"` to the narration language code (for example `"en"`, `"id"`, `"es"`).
 - Choose the voice automatically:
@@ -148,16 +198,15 @@ Copy `<SKILL_DIR>/lib/studio.js` to `./gerak-videos/<slug>/studio.js` (so the HT
    - Drive EVERY transform, opacity, `drawPath`, `scrollStrip` and canvas redraw purely from `t` (seconds) with `GerakStudio.seg`, `GerakStudio.ease.outExpo`, `GerakStudio.ease.outBack`, `GerakStudio.ease.spring` and `GerakStudio.makeRng(seed)`.
 
 ### Step 4 — Mandatory visual QA before rendering the MP4
-Run the QA capture (about 3 seconds):
+Run the QA capture (about 3 seconds; pass `--qa-multi` to also capture early and late beats plus a `qa-sheet.png` contact sheet):
 ```bash
-node <SKILL_DIR>/scripts/render.mjs --html ./gerak-videos/<slug>/index.html --qa ./gerak-videos/<slug>/qa --timings ./gerak-videos/<slug>/audio/timings.json
+node <SKILL_DIR>/scripts/render.mjs --html ./gerak-videos/<slug>/index.html --qa ./gerak-videos/<slug>/qa --timings ./gerak-videos/<slug>/audio/timings.json --qa-multi
 ```
-**Look at EVERY generated PNG (`qa-scene-1.png` … `qa-scene-N.png`)** with your file-reading tool and check:
+**Look at EVERY generated PNG (`qa-sheet.png` and `qa-scene-*.png`)** with your file-reading tool against the **8-point QA checklist in your chosen style's Craft Playbook**, plus:
 - [ ] **Fonts are 100% uniform** across every scene (headlines, numbers, callouts, captions)?
 - [ ] **No clipping or overlap** (no text touching the edges, no caption colliding with the main subject)?
 - [ ] **Full-canvas richness** (every scene fills the frame with depth, lighting and illustration, not an empty void)?
 - [ ] **High contrast** (text and captions easy to read at phone size)?
-- [ ] **3D scenes only: real objects**: recognisable without labels, proportions match the anatomy sheet, nothing floating without a shadow, motion obeys physics, callout dots sit on their parts (full list in `references/iso-realism.md` §8)?
 
 If ANY frame scores below 9/10, fix `index.html` and re-run `--qa` until every scene is crisp.
 

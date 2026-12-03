@@ -359,7 +359,7 @@ async function main() {
   for (let i = 0; i < (script.scenes || []).length; i++) {
     const sc = script.scenes[i];
     const id = sc.id || `scene-${i + 1}`;
-    const text = String(sc.narration || '').trim();
+    const text = String(sc.narration ?? sc.text ?? '').trim();
     const padSec = Number(sc.padSec ?? 0.45);
     const clipExt = provider === 'gemini' ? 'wav' : 'mp3';
     const clipPath = join(outDir, `vo-${id}.${clipExt}`);
@@ -447,6 +447,11 @@ async function main() {
       ? `Actual narration duration (${totalDurationSec}s) differs from targetDurationSec (${targetDurationSec}s) by ${durationDeltaSec > 0 ? '+' : ''}${durationDeltaSec}s. ${durationDeltaSec > 0 ? 'Shorten narration (~2.1 words/sec ID, ~2.5 words/sec EN) or increase speed slightly (up to 1.12).' : 'Add a bit more narration detail or lower speed slightly.'}`
       : null;
 
+  const warning =
+    sceneManifest.length > 0 && allWords.length === 0
+      ? "All scenes had empty narration; check script.json uses the 'narration' field."
+      : null;
+
   const manifest = {
     provider,
     voice: voiceChoice,
@@ -467,6 +472,7 @@ async function main() {
       voice: voiceChoice,
       totalDurationSec,
       ...(targetDurationSec ? { targetDurationSec, durationDeltaSec, withinTarget, ...(durationNote ? { durationNote } : {}) } : {}),
+      ...(warning ? { warning } : {}),
       scenes: sceneManifest.length,
       words: allWords.length,
       timingsPath,
